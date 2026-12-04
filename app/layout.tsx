@@ -32,40 +32,43 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               Preview: sample stock, test payments and demo sign-in. Nothing here is a real order.
             </div>
           )}
-          <div className="border-b border-line text-center text-[11px] tracking-[0.2em] uppercase text-muted py-2.5 px-4">
-            Store pickup · Cash on delivery · GST invoice on every order
+          <div className="bg-ink text-[#d9cfbf] text-center text-[10px] sm:text-[11px] tracking-[0.22em] uppercase py-2.5 px-4">
+            Store pickup <span className="text-gold mx-2">·</span> Cash on delivery <span className="text-gold mx-2">·</span> GST invoice on every order
           </div>
-          <header className="mx-auto w-full max-w-[1360px] px-4 sm:px-8 py-5 sm:py-6 flex md:grid md:grid-cols-[1fr_auto_1fr] items-center justify-between gap-3 md:gap-4">
-            <form action="/search" className="hidden md:flex items-center gap-2 border-b border-line max-w-[260px]">
-              <label htmlFor="q" className="sr-only">Search</label>
-              <input id="q" name="q" placeholder="Search products or codes" className="bg-transparent py-2 text-sm outline-none w-full" />
-            </form>
-                        <Link href="/" className="font-display text-xl sm:text-[32px] tracking-[0.12em] sm:tracking-[0.25em] uppercase md:text-center whitespace-nowrap">
-              {STORE.name}
-            </Link>
-            <nav aria-label="Account" className="flex justify-end gap-3 sm:gap-5 eyebrow !text-[10px] sm:!text-[11px] !tracking-[0.12em] sm:!tracking-[0.2em] whitespace-nowrap">
-              <Link href="/search" className="md:hidden">Search</Link>
-              <Link href={user ? "/account" : "/login"}>{user ? "Account" : "Sign in"}</Link>
-              <CartLink />
-            </nav>
-          </header>
-          <nav aria-label="Categories" className="border-y border-line">
-            <ul className="mx-auto max-w-[1360px] px-4 sm:px-8 py-3.5 flex gap-x-7 gap-y-2 overflow-x-auto eyebrow !text-[11px] whitespace-nowrap">
-              {menus.map((m) => (
-                <li key={m.name}>
-                  <Link href={`/c/${slugify(m.name)}`}>{m.name}</Link>
+          <div className="sticky top-0 z-40 bg-cream/90 backdrop-blur-md border-b border-line">
+            <header className="mx-auto w-full max-w-[1360px] px-4 sm:px-8 py-4 sm:py-5 flex md:grid md:grid-cols-[1fr_auto_1fr] items-center justify-between gap-3 md:gap-4">
+              <form action="/search" className="hidden md:flex items-center gap-2.5 border-b border-line focus-within:border-ink transition-colors max-w-[260px]">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" className="text-muted shrink-0" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
+                <label htmlFor="q" className="sr-only">Search</label>
+                <input id="q" name="q" placeholder="Search products or codes" className="bg-transparent py-2 text-sm outline-none w-full placeholder:text-muted" />
+              </form>
+              <Link href="/" className="font-display text-xl sm:text-[34px] leading-none tracking-[0.12em] sm:tracking-[0.28em] uppercase md:text-center whitespace-nowrap hover:text-ink">
+                {STORE.name}
+              </Link>
+              <nav aria-label="Account" className="flex justify-end items-center gap-3 sm:gap-6 eyebrow !text-[10px] sm:!text-[11px] !tracking-[0.12em] sm:!tracking-[0.2em] whitespace-nowrap">
+                <Link href="/search" className="md:hidden">Search</Link>
+                <Link href={user ? "/account" : "/login"} className="link-line">{user ? "Account" : "Sign in"}</Link>
+                <CartLink />
+              </nav>
+            </header>
+            <nav aria-label="Categories" className="border-t border-line">
+              <ul className="mx-auto max-w-[1360px] px-4 sm:px-8 py-3.5 flex xl:justify-center gap-x-8 gap-y-2 overflow-x-auto eyebrow !text-[11px] whitespace-nowrap [scrollbar-width:none]">
+                {menus.map((m) => (
+                  <li key={m.name}>
+                    <Link href={`/c/${slugify(m.name)}`} className="link-line">{m.name}</Link>
+                  </li>
+                ))}
+                <li>
+                  <Link href="/offers" className="link-line text-sale">Offers</Link>
                 </li>
-              ))}
-              <li>
-                <Link href="/offers" className="text-sale">Offers</Link>
-              </li>
-            </ul>
-          </nav>
+              </ul>
+            </nav>
+          </div>
           <main className="flex-1">{children}</main>
-          <footer className="bg-ink text-[#cfc6b8] mt-24">
+          <footer className="bg-ink text-[#cfc6b8] mt-28">
             <div className="mx-auto max-w-[1360px] px-4 sm:px-8 py-16 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 text-sm leading-8">
               <div>
-                <div className="font-display text-2xl tracking-[0.2em] uppercase text-cream mb-2">{STORE.name}</div>
+                <div className="font-display text-2xl xl:text-3xl tracking-[0.18em] uppercase text-cream mb-4 whitespace-nowrap">{STORE.name}</div>
                 <p>{STORE.address}</p>
                 <p>{STORE.phone} · {STORE.email}</p>
                 <p>GSTIN {STORE.gstin}</p>
@@ -88,6 +91,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <Link href="/info/about" className="block hover:text-gold">About us</Link>
                 <Link href="/info/privacy" className="block hover:text-gold">Privacy policy</Link>
                 <Link href="/info/terms" className="block hover:text-gold">Terms of use</Link>
+              </div>
+            </div>
+            <div className="border-t border-[#3f3832]">
+              <div className="mx-auto max-w-[1360px] px-4 sm:px-8 py-6 flex flex-wrap justify-between gap-3 text-xs text-[#9b9184]">
+                <span>© {new Date().getFullYear()} {STORE.name}. All prices are MRP, inclusive of GST.</span>
+                <span className="tracking-[0.2em] uppercase">UPI · Cards · Net banking · Cash on delivery</span>
               </div>
             </div>
           </footer>

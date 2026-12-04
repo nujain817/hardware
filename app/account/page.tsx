@@ -16,7 +16,7 @@ export default async function AccountPage() {
     <div className="mx-auto max-w-[900px] px-4 sm:px-8 pt-12">
       <div className="flex flex-wrap justify-between items-end gap-4 mb-10">
         <div>
-          <h1 className="font-display text-5xl">Hello, {user.name.split(" ")[0]}</h1>
+          <h1 className="font-display text-[48px] md:text-[60px] leading-none">Hello, {user.name.split(" ")[0]}</h1>
           <p className="text-muted mt-1">{user.email}</p>
         </div>
         <div className="flex gap-3">

@@ -20,7 +20,7 @@ export default async function InfoPage({ params }: { params: Promise<{ page: str
   if (!p) notFound();
   return (
     <div className="mx-auto max-w-[720px] px-4 sm:px-8 pt-14">
-      <h1 className="font-display text-5xl mb-8">{p.title}</h1>
+      <h1 className="font-display text-[48px] md:text-[64px] leading-none mb-10">{p.title}</h1>
       {p.body.map((t) => <p key={t} className="mb-5 leading-relaxed">{t}</p>)}
     </div>
   );

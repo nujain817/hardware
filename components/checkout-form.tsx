@@ -120,7 +120,7 @@ export function CheckoutForm({ name, testPayments }: { name: string; testPayment
     <form onSubmit={submit} className="grid gap-12 lg:grid-cols-[1fr_360px]">
       <div className="space-y-10">
         <fieldset className="grid gap-4 sm:grid-cols-2">
-          <legend className="eyebrow mb-4">Contact and delivery address</legend>
+          <legend className="mb-6 flex items-baseline gap-4"><span className="font-display text-3xl text-bronze">01</span><span className="eyebrow">Contact and delivery address</span></legend>
           <label className="text-sm">Full name<input required value={form.name} onChange={set("name")} className="field mt-1" autoComplete="name" /></label>
           <label className="text-sm">Mobile number<input required value={form.phone} onChange={set("phone")} className="field mt-1" inputMode="tel" autoComplete="tel" placeholder="10-digit mobile" /></label>
           <label className="text-sm sm:col-span-2">Address<input required value={form.line1} onChange={set("line1")} className="field mt-1" autoComplete="address-line1" placeholder="House, street, area" /></label>
@@ -137,11 +137,11 @@ export function CheckoutForm({ name, testPayments }: { name: string; testPayment
         </fieldset>
 
         <fieldset>
-          <legend className="eyebrow mb-4">Delivery</legend>
+          <legend className="mb-6 flex items-baseline gap-4"><span className="font-display text-3xl text-bronze">02</span><span className="eyebrow">Delivery</span></legend>
           {!opts && <p className="text-sm text-muted">Enter your PIN code to see delivery options.</p>}
           <div className="space-y-2">
             {opts?.map((o) => (
-              <label key={o.method} className={`flex justify-between gap-4 border p-4 ${delivery === o.method ? "border-ink" : "border-line"} ${o.available ? "cursor-pointer" : "opacity-50"}`}>
+              <label key={o.method} className={`flex justify-between gap-4 border p-4 ${delivery === o.method ? "border-ink bg-white" : "border-line bg-white/40"} transition-colors ${o.available ? "cursor-pointer" : "opacity-50"}`}>
                 <span className="flex gap-3 items-center">
                   <input type="radio" name="delivery" disabled={!o.available} checked={delivery === o.method} onChange={() => setDelivery(o.method)} />
                   {o.label}
@@ -154,10 +154,10 @@ export function CheckoutForm({ name, testPayments }: { name: string; testPayment
         </fieldset>
 
         <fieldset>
-          <legend className="eyebrow mb-4">Payment</legend>
+          <legend className="mb-6 flex items-baseline gap-4"><span className="font-display text-3xl text-bronze">03</span><span className="eyebrow">Payment</span></legend>
           <div className="space-y-2">
             {([["online", "Pay online: UPI, cards, net banking"], ["cod", "Cash on delivery"]] as const).map(([v, label]) => (
-              <label key={v} className={`flex gap-3 items-center border p-4 cursor-pointer ${payment === v ? "border-ink" : "border-line"}`}>
+              <label key={v} className={`flex gap-3 items-center border p-4 cursor-pointer ${payment === v ? "border-ink bg-white" : "border-line bg-white/40"} transition-colors`}>
                 <input type="radio" name="payment" checked={payment === v} onChange={() => setPayment(v)} />
                 {label}
               </label>
@@ -167,14 +167,14 @@ export function CheckoutForm({ name, testPayments }: { name: string; testPayment
         </fieldset>
       </div>
 
-      <aside className="bg-sand p-6 h-fit space-y-3 text-sm">
+      <aside className="bg-sand border border-line p-7 h-fit space-y-3 text-sm lg:sticky lg:top-40">
         <p className="eyebrow mb-2">Order summary</p>
         {quote!.items.map((i) => i.available && (
           <p key={i.code} className="flex justify-between gap-4"><span>{i.name} × {i.qty}</span><span>{inr(i.price * i.qty)}</span></p>
         ))}
         <p className="flex justify-between border-t border-line pt-3"><span>Subtotal</span><span>{inr(quote!.subtotal)}</span></p>
         <p className="flex justify-between"><span>Delivery</span><span>{chosen?.available ? (fee ? inr(fee) : "Free") : "—"}</span></p>
-        <p className="flex justify-between text-base font-medium border-t border-line pt-3"><span>Total (incl. GST)</span><span>{inr(quote!.subtotal + fee)}</span></p>
+        <p className="flex justify-between items-baseline border-t border-line pt-4"><span className="font-medium">Total (incl. GST)</span><span className="font-display text-3xl">{inr(quote!.subtotal + fee)}</span></p>
         {errors.length > 0 && <ul className="text-sale space-y-1" role="alert">{errors.map((e) => <li key={e}>{e}</li>)}</ul>}
         <button className="btn w-full mt-3" disabled={busy || !chosen?.available}>{busy ? "Placing order…" : payment === "cod" ? "Place order" : "Pay and place order"}</button>
       </aside>

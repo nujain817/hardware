@@ -142,3 +142,31 @@ export const FINISH_SWATCH: Record<string, string> = {
   Other: "#CFC6B8",
   "Not applicable": "#E2D9CB",
 };
+
+const SUB_WORDS: [RegExp, string][] = [
+  [/\bHS\b/g, "Hand shower"],
+  [/\bSH\b/g, "Showerhead"],
+  [/\bT&S\b/g, "tub & shower"],
+  [/\bWM\b/g, "wall-mount"],
+  [/\bDM\b/g, "deck-mount"],
+  [/\b1H\b/g, "single-hole"],
+  [/\b2H\b/g, "two-hole"],
+  [/\b1F\b/g, "1-function"],
+  [/\bLav\b/g, "basin"],
+  [/\bWC\b/g, "WC"],
+  [/\bRect\.?/g, "rectangular"],
+  [/\bw\b/g, "with"],
+  [/\bJaccuzi\b/g, "Jacuzzi"],
+  [/\bBidget\b/g, "Bidet"],
+  [/\bValue\b/g, "Valve"],
+];
+
+/** Reader-friendly sub-category label ("SH - 1F Round" → "Showerhead, 1-function round"). Display only. */
+export function prettySub(s: string): string {
+  let out = s;
+  for (const [re, w] of SUB_WORDS) out = out.replace(re, w);
+  out = out.replace(/\s+-\s+/g, ", ").replace(/\s+/g, " ").trim();
+  out = out.charAt(0).toUpperCase() + out.slice(1);
+  // Lower-case words after the first, except proper names and acronyms.
+  return out.replace(/(?<=[\s-])([A-Z][A-Za-z]*)/g, (w) => (/^[A-Z]+$|^(Sensori|HydraChoice|Katalyst|ShieldSpray)$/.test(w) ? w : w.toLowerCase()));
+}

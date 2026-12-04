@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCart } from "./cart-context";
 import { inr, useQuote } from "./use-quote";
+import { ProductArt } from "./product-art";
 
 export function CartView() {
   const { lines, ready, setQty, remove } = useCart();
@@ -11,7 +12,8 @@ export function CartView() {
   if (!lines.length)
     return (
       <div className="py-10">
-        <p className="text-muted mb-6">Your bag is empty.</p>
+        <p className="font-display text-3xl mb-3">Your bag is empty.</p>
+        <p className="text-muted mb-8">Start with a finish, and we&apos;ll show you everything made in it.</p>
         <Link href="/" className="btn">Continue shopping</Link>
       </div>
     );
@@ -23,7 +25,8 @@ export function CartView() {
           <li key={i.code} className="py-6 flex flex-wrap gap-5 items-center">
             {i.available ? (
               <>
-                <div className="flex-1 min-w-[220px]">
+                <Link href={`/p/${i.slug}`} className="group w-24 sm:w-28 shrink-0"><ProductArt product={i} className="aspect-square" /></Link>
+                <div className="flex-1 min-w-[180px]">
                   <p className="eyebrow !text-[11px] text-bronze">{i.brand}</p>
                   <Link href={`/p/${i.slug}`} className="font-display text-xl">{i.name}</Link>
                   <p className="text-sm text-muted">{i.finish} · {i.code}</p>
@@ -46,7 +49,8 @@ export function CartView() {
           </li>
         ))}
       </ul>
-      <aside className="bg-sand p-6 h-fit">
+      <aside className="bg-sand border border-line p-7 h-fit lg:sticky lg:top-40">
+        <p className="eyebrow mb-5">Summary</p>
         <p className="flex justify-between"><span>Subtotal</span><span>{inr(quote!.subtotal)}</span></p>
         <p className="text-xs text-muted mt-2">Prices include GST. Delivery is worked out at checkout from your PIN code.</p>
         <Link href="/checkout" aria-disabled={problems.length > 0} className={`btn w-full mt-6 ${problems.length ? "pointer-events-none opacity-45" : ""}`}>Checkout</Link>
