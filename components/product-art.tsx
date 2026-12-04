@@ -179,14 +179,14 @@ const SHAPES: Record<Kind, (f: string) => React.ReactNode> = {
   ring: (f) => <circle fill="none" stroke={f} strokeWidth="18" cx="100" cy="100" r="42" />,
 };
 
-export function ProductArt({ product, tone = "light", className = "" }: { product: ArtProduct; tone?: "light" | "dark"; className?: string }) {
+export function ProductArt({ product, tone = "light", className = "" }: { product: ArtProduct; tone?: "light" | "dark" | "clear"; className?: string }) {
   const kind = artKind(product);
   const [dark, light, mid] = metalFor(product, kind);
   const id = `m-${product.code.replace(/[^A-Za-z0-9]/g, "")}-${tone}`;
   const f = `url(#${id})`;
   return (
     <div
-      className={`w-full relative overflow-hidden ${tone === "dark" ? "bg-[radial-gradient(ellipse_at_50%_35%,#4a4037,#2a2521_75%)]" : "bg-[radial-gradient(ellipse_at_50%_30%,#fbf8f3,#ebe3d6_78%)]"} ${className}`}
+      className={`w-full relative overflow-hidden ${tone === "clear" ? "" : tone === "dark" ? "bg-[radial-gradient(ellipse_at_50%_35%,#4a4037,#2a2521_75%)]" : "bg-[radial-gradient(ellipse_at_50%_30%,#fbf8f3,#ebe3d6_78%)]"} ${className}`}
       role="img"
       aria-label={`${product.name}: illustration, photo coming soon`}
     >
@@ -202,7 +202,7 @@ export function ProductArt({ product, tone = "light", className = "" }: { produc
             <feGaussianBlur stdDeviation="5" />
           </filter>
         </defs>
-        <ellipse cx="100" cy="166" rx="62" ry="6" fill="#000" opacity={tone === "dark" ? 0.45 : 0.14} filter={`url(#${id}-b)`} />
+        <ellipse cx="100" cy="166" rx="62" ry="6" fill="#000" opacity={tone === "light" ? 0.14 : 0.5} filter={`url(#${id}-b)`} />
         {SHAPES[kind](f)}
       </svg>
     </div>

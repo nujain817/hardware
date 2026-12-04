@@ -3,6 +3,19 @@ import { facets, filterGroups, FINISH_SWATCH, prettySub, type Filters, type Prod
 import { priceFor } from "@/lib/services/pricing";
 import type { Shop } from "@/lib/shop";
 import { ProductCard } from "./product-card";
+import { ProductImage } from "./product-image";
+import { Stone } from "./stone";
+
+const MENU_INTRO: Record<string, string> = {
+  Showers: "Rain heads, hand showers and thermostatic valves, made to turn a daily ritual into a quiet luxury.",
+  "Basin Faucets": "Single-lever, two-handle and wall-mounted basin mixers in metals chosen to last a lifetime.",
+  Sanitaryware: "Wall-hung and floor-standing WCs, basins and seats in fine ceramic from Duravit, Kohler and more.",
+  Kitchen: "Pull-down faucets and sinks that bring the same finish from the bath into the kitchen.",
+  "Fittings & Drains": "The pieces behind the wall and under the floor, from concealed valves to linear drains.",
+  "Bath Tubs, Vanities & Accessories": "Freestanding tubs, vanities, mirrors and the accessories that finish a room.",
+  "Tiles & Surfaces": "Surfaces to set the stage for every fixture.",
+  "Spares & Utilities": "Spares, water tanks, heat pumps and the essentials that keep a home running.",
+};
 
 export type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -53,6 +66,7 @@ export function Listing({
   title,
   intro,
   base,
+  banner,
   sp,
   scope,
   pool,
@@ -61,6 +75,8 @@ export function Listing({
   title: string;
   intro?: string;
   base: string;
+  /** Extra content inside the banner, e.g. the search box. */
+  banner?: React.ReactNode;
   sp: SearchParams;
   /** Fixed filters from the page itself (e.g. the menu group). */
   scope: Filters;
@@ -85,17 +101,52 @@ export function Listing({
     </Link>
   );
 
+  // Banner piece: the priciest in-stock item in scope, gold if there is one.
+  const inStock = scoped.filter((g) => (shop.stock[g.lead.code] ?? 0) > 0);
+  const pick = (gs: ProductGroup[]) => [...gs].sort((a, b) => shop.priceOf(b.lead) - shop.priceOf(a.lead))[0];
+  const feature = pick(inStock.filter((g) => g.lead.finishFamily === "Gold")) ?? pick(inStock) ?? pick(scoped);
+  const brands = new Set(scoped.map((g) => g.lead.brand)).size;
+  const finishes = new Set(scoped.flatMap((g) => g.variants.map((v) => v.finish))).size;
+
   return (
-    <div className="mx-auto max-w-[1360px] px-4 sm:px-8 pt-12">
-      <div className="border-b border-line pb-10">
-        <p className="eyebrow !text-[11px] text-bronze mb-5">
-          <Link href="/" className="link-line">Home</Link> <span className="mx-2 text-line">/</span> {title}
-        </p>
-        <h1 className="font-display font-normal text-[48px] md:text-[80px] leading-none">{title}</h1>
-        {intro && <p className="text-muted mt-5 max-w-[640px] leading-relaxed">{intro}</p>}
+    <>
+    <section className="relative bg-[#2a2420] text-cream overflow-hidden">
+      <Stone glowX={0.78} />
+      <div className="relative mx-auto max-w-[1360px] px-4 sm:px-8 py-14 md:py-20 grid md:grid-cols-[1fr_340px] lg:grid-cols-[1fr_420px] gap-10 items-center">
+        <div>
+          <p className="rise eyebrow !text-[11px] text-gold mb-6 flex items-center gap-4">
+            <span className="w-10 h-px bg-gold" aria-hidden="true" />
+            <Link href="/" className="link-line text-gold hover:text-cream">Home</Link> <span className="text-[#6d6155]">/</span> <span className="text-[#d9cfbf]">{title}</span>
+          </p>
+          <h1 className="rise rise-2 font-display font-normal text-[48px] md:text-[84px] leading-[0.95]">{title}</h1>
+          {(intro ?? MENU_INTRO[title]) && <p className="rise rise-3 text-[#ece3d4] mt-6 max-w-[560px] text-lg leading-relaxed">{intro ?? MENU_INTRO[title]}</p>}
+          {banner && <div className="rise rise-3 mt-8">{banner}</div>}
+          <dl className="rise rise-4 flex flex-wrap gap-x-10 gap-y-4 mt-10">
+            {[
+              [scoped.length.toLocaleString("en-IN"), "pieces"],
+              [String(finishes), finishes === 1 ? "finish" : "finishes"],
+              [String(brands), brands === 1 ? "brand" : "brands"],
+            ].map(([n, t]) => (
+              <div key={t} className="flex items-baseline gap-2.5">
+                <dd className="font-display text-4xl text-gold">{n}</dd>
+                <dt className="eyebrow !text-[10px] text-[#cfc6b8]">{t}</dt>
+              </div>
+            ))}
+          </dl>
+        </div>
+        {feature && (
+          <Link href={`/p/${feature.lead.slug}`} className="group hidden md:block relative text-cream hover:text-cream">
+            <ProductImage product={feature.lead} tone="clear" className="aspect-square" />
+            <span className="absolute left-0 right-0 bottom-2 text-center">
+              <span className="eyebrow !text-[10px] text-gold">{feature.lead.brand} · Featured</span>
+            </span>
+          </Link>
+        )}
       </div>
+    </section>
+    <div className="mx-auto max-w-[1360px] px-4 sm:px-8 pt-4">
       {!scope.sub && fc.sub.length > 1 && (
-        <div className="flex gap-2.5 flex-wrap mt-8">
+        <div className="flex gap-2.5 overflow-x-auto sm:flex-wrap -mx-4 px-4 sm:mx-0 sm:px-0 mt-8 pb-2 [scrollbar-width:none] [&>a]:shrink-0">
           {fc.sub.slice(0, 14).map((s) => (
             <Link
               key={s.value}
@@ -201,6 +252,7 @@ export function Listing({
         </section>
       </div>
     </div>
+    </>
   );
 }
 

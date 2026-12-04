@@ -6,7 +6,7 @@ import { ProductArt } from "./product-art";
  * Product photo. Real photos go in public/products/<PRODUCT CODE>.jpg and the
  * code list in lib/photos.ts; until then an illustration in the product's finish shows.
  */
-export function ProductImage({ product, className = "", tone }: { product: Product; className?: string; tone?: "light" | "dark" }) {
+export function ProductImage({ product, className = "", tone }: { product: Product; className?: string; tone?: "light" | "dark" | "clear" }) {
   if (hasPhoto(product.code)) {
     return (
       <div className={`w-full overflow-hidden bg-stone ${className}`}>

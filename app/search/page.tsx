@@ -7,13 +7,20 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const [sp, shop] = await Promise.all([searchParams, loadShop()]);
   const q = typeof sp.q === "string" ? sp.q : "";
   return (
-    <>
-      <form action="/search" className="mx-auto max-w-[1360px] px-4 sm:px-8 pt-10 flex gap-3">
-        <label htmlFor="search-q" className="sr-only">Search</label>
-        <input id="search-q" name="q" defaultValue={q} placeholder="Product, code, brand or series" className="field max-w-[520px]" />
-        <button className="btn">Search</button>
-      </form>
-      <Listing shop={shop} title={q ? `Results for “${q}”` : "All products"} base="/search" sp={sp} scope={{}} />
-    </>
+    <Listing
+      shop={shop}
+      title={q ? `“${q}”` : "All products"}
+      intro={q ? "Search results across every category." : "Every piece we carry, from every house, in every finish."}
+      base="/search"
+      sp={sp}
+      scope={{}}
+      banner={
+        <form action="/search" className="flex max-w-[560px] border-b border-[#8a7d6d] focus-within:border-gold transition-colors">
+          <label htmlFor="search-q" className="sr-only">Search</label>
+          <input id="search-q" name="q" defaultValue={q} placeholder="Product, code, brand or series" className="flex-1 bg-transparent py-3 text-lg text-cream placeholder:text-[#9b9184] outline-none" />
+          <button className="eyebrow !text-[11px] text-gold px-2 hover:text-cream">Search</button>
+        </form>
+      }
+    />
   );
 }

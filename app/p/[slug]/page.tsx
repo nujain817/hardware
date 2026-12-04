@@ -9,6 +9,21 @@ import { ProductImage } from "@/components/product-image";
 import { ProductCard } from "@/components/product-card";
 import { BuyBox } from "@/components/buy-box";
 import { PinCheck } from "@/components/pin-check";
+import { Stone } from "@/components/stone";
+
+const FINISH_STORY: Record<string, string> = {
+  Gold: "A warm, glowing metal that catches the light of a room. Pair it with dark stone or cream marble, and carry it through every fixture for a finished look.",
+  Bronze: "Deep and earthy, with a soft brushed sheen. Bronze settles beautifully against wood, slate and warm plaster.",
+  "Rose Gold": "Gold softened with a blush of copper. Romantic and modern, it lifts pale stone and white ceramic.",
+  Black: "Matte black draws a clean, graphic line. It hides fingerprints well and anchors light, minimal spaces.",
+  Nickel: "Polished or brushed nickel has a warmer tone than chrome, quietly elegant in classic and transitional rooms.",
+  Chrome: "Bright, mirror-like and easy to care for. The timeless choice that suits every style.",
+  "Stainless Steel": "Hard-wearing and corrosion-resistant, with a cool satin finish made for daily use.",
+  Brass: "Rich, golden and full of character. Brass deepens beautifully over time.",
+  Copper: "A warm, ruddy metal that brings craft and character to kitchen and bath.",
+  White: "Glazed ceramic in a clean, bright white that stays fresh for years.",
+  "Mixed finish": "Two finishes in one piece, so a fixture can bridge metals in the same room.",
+};
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -34,11 +49,17 @@ export default async function ProductPage({ params }: Props) {
   const left = shop.stock[p.code] ?? 0;
   const s = stockLabel(left);
   const needs = p.alsoNeeds.map((c) => shop.byCode.get(c)).filter((x) => x && shop.products.includes(x));
+  const sameFinish = shop.groups
+    .filter((g) => g.id !== group.id && g.lead.menu === p.menu && g.variants.some((v) => v.finishFamily === p.finishFamily) && (shop.stock[g.lead.code] ?? 0) > 0)
+    .sort((a, b) => shop.priceOf(b.lead) - shop.priceOf(a.lead))
+    .slice(0, 4);
+  const story = FINISH_STORY[p.finishFamily];
   const related = p.series
     ? shop.groups.filter((g) => g.id !== group.id && g.lead.brand === p.brand && g.lead.series === p.series).slice(0, 4)
     : [];
 
   return (
+    <>
     <div className="mx-auto max-w-[1360px] px-4 sm:px-8 pt-8">
       <nav aria-label="Breadcrumb" className="eyebrow !text-[10px] text-muted mb-8 flex gap-2 flex-wrap [&>a]:link-line">
         <Link href="/">Home</Link> / <Link href={`/c/${slugify(p.menu)}`}>{p.menu}</Link> /{" "}
@@ -46,12 +67,16 @@ export default async function ProductPage({ params }: Props) {
       </nav>
       <div className="grid gap-12 lg:gap-20 lg:grid-cols-[1.15fr_1fr]">
         <div className="lg:sticky lg:top-40 self-start">
-          <ProductImage product={p} className="aspect-[4/5] sm:aspect-square" />
+          <div className="relative">
+            <ProductImage product={p} tone="dark" className="aspect-[4/5] sm:aspect-square" />
+            <span className="absolute top-5 left-5 eyebrow !text-[10px] text-gold">{p.finish}</span>
+            {p.tier === "Luxury" && <span className="absolute top-5 right-5 border border-gold/50 text-gold text-[10px] tracking-[0.18em] uppercase px-2.5 py-1">Luxury collection</span>}
+          </div>
           {group.variants.length > 1 && (
             <div className="grid grid-cols-5 sm:grid-cols-6 gap-3 mt-3">
               {group.variants.slice(0, 6).map((v) => (
-                <Link key={v.code} href={`/p/${v.slug}`} aria-label={v.finish} className={`group block border ${v.code === p.code ? "border-ink" : "border-transparent hover:border-line"}`}>
-                  <ProductImage product={v} className="aspect-square" />
+                <Link key={v.code} href={`/p/${v.slug}`} aria-label={v.finish} className={`group block outline outline-1 outline-offset-2 ${v.code === p.code ? "outline-gold" : "outline-transparent hover:outline-line"}`}>
+                  <ProductImage product={v} tone="dark" className="aspect-square" />
                 </Link>
               ))}
             </div>
@@ -59,7 +84,7 @@ export default async function ProductPage({ params }: Props) {
           <p className="text-[11px] text-muted mt-3">Illustration in the chosen finish. Product photography coming soon.</p>
         </div>
         <div className="flex flex-col gap-5 lg:pt-4">
-          <p className="eyebrow text-bronze">{p.brand}{p.series ? ` · ${p.series.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase())}` : ""}</p>
+          <p className="eyebrow text-bronze flex items-center gap-4"><span className="w-10 h-px bg-bronze" aria-hidden="true" />{p.brand}{p.series ? ` · ${p.series.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase())}` : ""}</p>
           <h1 className="font-display font-normal text-[40px] md:text-[54px] leading-[1.05]">{displayName(p.name)}</h1>
           <p className="text-xs tracking-[0.15em] uppercase text-muted">Code {p.code}</p>
           <div className="flex items-baseline gap-3 flex-wrap">
@@ -131,11 +156,48 @@ export default async function ProductPage({ params }: Props) {
         </div>
       </div>
 
+    </div>
+
+    {story && (
+      <section className="relative bg-[#2a2420] text-cream overflow-hidden mt-28">
+        <Stone glowX={0.2} />
+        <div className="relative mx-auto max-w-[1360px] px-4 sm:px-8 py-20 md:py-28 grid md:grid-cols-[380px_1fr] gap-12 md:gap-20 items-center">
+          <span className="brushed block aspect-[4/3] md:aspect-square shadow-2xl" style={{ background: FINISH_SWATCH[p.finishFamily] }} aria-hidden="true" />
+          <div>
+            <p className="eyebrow text-gold mb-6 flex items-center gap-4"><span className="w-10 h-px bg-gold" aria-hidden="true" />The finish</p>
+            <h2 className="font-display font-normal text-[44px] md:text-[64px] leading-none">{p.finish}</h2>
+            <p className="text-[#ece3d4] text-lg leading-relaxed mt-6 max-w-[560px]">{story}</p>
+            <Link href={`/finish/${slugify(p.finishFamily)}`} className="btn !bg-transparent !border-gold !text-cream hover:!bg-gold hover:!text-ink mt-10">
+              Everything in {p.finishFamily === "Black" ? "matte black" : p.finishFamily.toLowerCase()}
+            </Link>
+          </div>
+        </div>
+      </section>
+    )}
+
+    <div className="mx-auto max-w-[1360px] px-4 sm:px-8">
+      {sameFinish.length > 0 && (
+        <section className="pt-24">
+          <div className="flex flex-wrap justify-between items-end gap-4 mb-12">
+            <div>
+              <p className="eyebrow text-bronze mb-4">Complete the room</p>
+              <h2 className="font-display text-[40px] md:text-[52px] leading-none">Also in {p.finishFamily === "Black" ? "matte black" : p.finishFamily.toLowerCase()}</h2>
+            </div>
+            <Link href={`/finish/${slugify(p.finishFamily)}`} className="eyebrow !text-[11px] link-line">View all</Link>
+          </div>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 sm:gap-x-6 gap-y-14">
+            {sameFinish.map((g) => (
+              <ProductCard key={g.id} group={g} stock={shop.stock} discounts={shop.settings.discounts} />
+            ))}
+          </div>
+        </section>
+      )}
+
       {related.length > 0 && (
-        <section className="mt-28 pt-20 border-t border-line">
+        <section className="mt-24 pt-20 border-t border-line">
           <p className="eyebrow text-bronze mb-4">The collection</p>
           <h2 className="font-display text-[40px] md:text-[52px] leading-none mb-12">More from this collection</h2>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-12">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 sm:gap-x-6 gap-y-14">
             {related.map((g) => (
               <ProductCard key={g.id} group={g} stock={shop.stock} discounts={shop.settings.discounts} />
             ))}
@@ -143,5 +205,6 @@ export default async function ProductPage({ params }: Props) {
         </section>
       )}
     </div>
+    </>
   );
 }
