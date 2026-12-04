@@ -22,7 +22,7 @@ export const loadShop = cache(async (): Promise<Shop> => {
   const [{ products: all, stock: excel }, settings, orders] = await Promise.all([
     repo.getCatalog(),
     repo.getSettings(),
-    repo.listOrders(),
+    repo.listOpenOrders(),
   ]);
   const stock = availableStock(excel, orders);
   const products = visibleProducts(all, settings);

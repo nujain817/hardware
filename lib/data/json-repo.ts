@@ -62,6 +62,10 @@ export const jsonRepo: Repo = {
     s.settings = clone(settings);
     await persist(s);
   },
+  async listOpenOrders() {
+    const s = await get();
+    return clone(s.orders.filter((o) => ["pending_payment", "placed", "packed"].includes(o.status)));
+  },
   async listOrders(filter) {
     const s = await get();
     return clone(s.orders.filter((o) => !filter?.email || o.customer.email === filter.email)).sort((a, b) =>
