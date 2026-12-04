@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { loadShop } from "@/lib/shop";
-import { displayName, FINISH_SWATCH, slugify } from "@/lib/services/catalog";
+import { displayName, FINISH_SWATCH, prettySub, slugify } from "@/lib/services/catalog";
 import { formatINR, priceFor } from "@/lib/services/pricing";
 import { stockLabel } from "@/lib/services/stock";
 import { ProductImage } from "@/components/product-image";
@@ -40,18 +40,30 @@ export default async function ProductPage({ params }: Props) {
 
   return (
     <div className="mx-auto max-w-[1360px] px-4 sm:px-8 pt-8">
-      <nav aria-label="Breadcrumb" className="text-xs text-muted mb-8 flex gap-2 flex-wrap">
+      <nav aria-label="Breadcrumb" className="eyebrow !text-[10px] text-muted mb-8 flex gap-2 flex-wrap [&>a]:link-line">
         <Link href="/">Home</Link> / <Link href={`/c/${slugify(p.menu)}`}>{p.menu}</Link> /{" "}
-        <Link href={`/c/${slugify(p.menu)}?sub=${encodeURIComponent(p.subCategory)}`}>{p.subCategory}</Link>
+        <Link href={`/c/${slugify(p.menu)}?sub=${encodeURIComponent(p.subCategory)}`}>{prettySub(p.subCategory)}</Link>
       </nav>
-      <div className="grid gap-12 lg:grid-cols-[1.1fr_1fr]">
-        <ProductImage product={p} className="aspect-square" />
-        <div className="flex flex-col gap-5">
+      <div className="grid gap-12 lg:gap-20 lg:grid-cols-[1.15fr_1fr]">
+        <div className="lg:sticky lg:top-40 self-start">
+          <ProductImage product={p} className="aspect-[4/5] sm:aspect-square" />
+          {group.variants.length > 1 && (
+            <div className="grid grid-cols-5 sm:grid-cols-6 gap-3 mt-3">
+              {group.variants.slice(0, 6).map((v) => (
+                <Link key={v.code} href={`/p/${v.slug}`} aria-label={v.finish} className={`group block border ${v.code === p.code ? "border-ink" : "border-transparent hover:border-line"}`}>
+                  <ProductImage product={v} className="aspect-square" />
+                </Link>
+              ))}
+            </div>
+          )}
+          <p className="text-[11px] text-muted mt-3">Illustration in the chosen finish. Product photography coming soon.</p>
+        </div>
+        <div className="flex flex-col gap-5 lg:pt-4">
           <p className="eyebrow text-bronze">{p.brand}{p.series ? ` · ${p.series.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase())}` : ""}</p>
-          <h1 className="font-display text-4xl md:text-5xl leading-tight">{displayName(p.name)}</h1>
-          <p className="text-sm text-muted">Code {p.code}</p>
+          <h1 className="font-display font-normal text-[40px] md:text-[54px] leading-[1.05]">{displayName(p.name)}</h1>
+          <p className="text-xs tracking-[0.15em] uppercase text-muted">Code {p.code}</p>
           <div className="flex items-baseline gap-3 flex-wrap">
-            <span className="text-3xl font-normal">{formatINR(price.price)}</span>
+            <span className="font-display text-[40px] leading-none">{formatINR(price.price)}</span>
             {price.percentOff > 0 && (
               <>
                 <s className="text-muted">{formatINR(price.mrp)}</s>
@@ -81,6 +93,18 @@ export default async function ProductPage({ params }: Props) {
           <p className={`text-sm ${TONE[s.tone]}`}>{s.text}</p>
           <BuyBox code={p.code} max={left} />
           <PinCheck code={p.code} />
+          <ul className="grid grid-cols-3 gap-3 border-y border-line py-5 text-[12px] text-muted text-center">
+            {[
+              ["Genuine, authorised", "M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6zM9 12l2 2 4-4"],
+              ["GST invoice", "M6 3h9l3 3v15H6zM9 10h6M9 14h6"],
+              ["Pickup or delivery", "M3 7h11v9H3zM14 10h4l3 3v3h-7"],
+            ].map(([t, d]) => (
+              <li key={t} className="flex flex-col items-center gap-2">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7a5c33" strokeWidth="1.2" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
+                {t}
+              </li>
+            ))}
+          </ul>
 
           {needs.length > 0 && (
             <div className="border border-line p-5 bg-sand">
@@ -94,10 +118,11 @@ export default async function ProductPage({ params }: Props) {
             </div>
           )}
 
-          <dl className="grid grid-cols-[140px_1fr] gap-y-3 text-sm border-t border-line pt-6 mt-2">
+          <p className="eyebrow mt-4">Specifications</p>
+          <dl className="grid grid-cols-[140px_1fr] text-sm -mt-1 [&>dt]:py-3 [&>dd]:py-3 [&>dt]:border-b [&>dd]:border-b [&>*]:border-line">
             <dt className="text-muted">Brand</dt><dd>{p.brand}</dd>
             {p.series && (<><dt className="text-muted">Series</dt><dd className="capitalize">{p.series.toLowerCase()}</dd></>)}
-            <dt className="text-muted">Category</dt><dd>{p.category} · {p.subCategory}</dd>
+            <dt className="text-muted">Category</dt><dd>{p.category} · {prettySub(p.subCategory)}</dd>
             <dt className="text-muted">Finish</dt><dd>{p.finish}{p.finishCode ? ` (${p.finishCode})` : ""}</dd>
             <dt className="text-muted">Type</dt><dd>{p.type}</dd>
             {p.tier && (<><dt className="text-muted">Collection</dt><dd>{p.tier}</dd></>)}
@@ -107,8 +132,9 @@ export default async function ProductPage({ params }: Props) {
       </div>
 
       {related.length > 0 && (
-        <section className="mt-24">
-          <h2 className="font-display text-4xl mb-10">More from this collection</h2>
+        <section className="mt-28 pt-20 border-t border-line">
+          <p className="eyebrow text-bronze mb-4">The collection</p>
+          <h2 className="font-display text-[40px] md:text-[52px] leading-none mb-12">More from this collection</h2>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-12">
             {related.map((g) => (
               <ProductCard key={g.id} group={g} stock={shop.stock} discounts={shop.settings.discounts} />

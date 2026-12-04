@@ -5,7 +5,7 @@ import type { CartLine } from "@/lib/types";
 
 export type QuoteItem =
   | { code: string; qty: number; available: false }
-  | { code: string; qty: number; available: true; name: string; brand: string; finish: string; finishFamily: string; slug: string; mrp: number; price: number; stock: number; alsoNeeds: string[] };
+  | { code: string; qty: number; available: true; name: string; brand: string; finish: string; finishFamily: string; menu: string; category: string; subCategory: string; slug: string; mrp: number; price: number; stock: number; alsoNeeds: string[] };
 export type Quote = {
   items: QuoteItem[];
   subtotal: number;

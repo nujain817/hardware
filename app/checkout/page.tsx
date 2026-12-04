@@ -10,7 +10,8 @@ export default async function CheckoutPage() {
   if (!user) redirect("/login?next=/checkout");
   return (
     <div className="mx-auto max-w-[1100px] px-4 sm:px-8 pt-12">
-      <h1 className="font-display text-5xl mb-2">Checkout</h1>
+      <p className="eyebrow text-bronze mb-4">Secure checkout</p>
+      <h1 className="font-display text-[48px] md:text-[64px] leading-none mb-3">Checkout</h1>
       <p className="text-muted mb-10">Signed in as {user.email}</p>
       <CheckoutForm name={user.name} testPayments={!razorpayEnabled} />
     </div>

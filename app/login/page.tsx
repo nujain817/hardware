@@ -11,8 +11,9 @@ export default async function LoginPage({ searchParams }: Props) {
   const { next = "/", error } = await searchParams;
   if (await getUser()) redirect(next.startsWith("/") && !next.startsWith("//") ? next : "/");
   return (
-    <div className="mx-auto max-w-[440px] px-4 py-20 text-center">
-      <h1 className="font-display text-5xl mb-4">Sign in</h1>
+    <div className="mx-auto max-w-[480px] px-4 my-16 md:my-24 py-12 px-6 sm:px-12 text-center bg-sand border border-line">
+      <p className="eyebrow text-bronze mb-4">Welcome</p>
+      <h1 className="font-display text-[48px] md:text-[60px] leading-none mb-5">Sign in</h1>
       <p className="text-muted mb-10">Sign in to place your order and track it later. Your bag is kept.</p>
       {error && <p className="text-sale text-sm mb-6">{error === "email" ? "Enter a valid email address." : "Google sign-in didn't work. Please try again."}</p>}
       <form action={signInWithGoogle} className="flex flex-col gap-3 text-left">

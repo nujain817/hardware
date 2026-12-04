@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { facets, filterGroups, FINISH_SWATCH, type Filters, type ProductGroup } from "@/lib/services/catalog";
+import { facets, filterGroups, FINISH_SWATCH, prettySub, type Filters, type ProductGroup } from "@/lib/services/catalog";
 import { priceFor } from "@/lib/services/pricing";
 import type { Shop } from "@/lib/shop";
 import { ProductCard } from "./product-card";
@@ -87,26 +87,31 @@ export function Listing({
 
   return (
     <div className="mx-auto max-w-[1360px] px-4 sm:px-8 pt-12">
-      <h1 className="font-display text-4xl md:text-6xl">{title}</h1>
-      {intro && <p className="text-muted mt-3 max-w-[640px]">{intro}</p>}
+      <div className="border-b border-line pb-10">
+        <p className="eyebrow !text-[11px] text-bronze mb-5">
+          <Link href="/" className="link-line">Home</Link> <span className="mx-2 text-line">/</span> {title}
+        </p>
+        <h1 className="font-display font-normal text-[48px] md:text-[80px] leading-none">{title}</h1>
+        {intro && <p className="text-muted mt-5 max-w-[640px] leading-relaxed">{intro}</p>}
+      </div>
       {!scope.sub && fc.sub.length > 1 && (
-        <div className="flex gap-2 flex-wrap mt-8">
+        <div className="flex gap-2.5 flex-wrap mt-8">
           {fc.sub.slice(0, 14).map((s) => (
             <Link
               key={s.value}
               href={href(base, sp, "sub", chosen("sub", s.value) ? null : s.value)}
-              className={`border px-3.5 py-2 text-[13px] ${chosen("sub", s.value) ? "border-ink bg-ink text-cream" : "border-line hover:border-ink"}`}
+              className={`rounded-full border px-4 py-2 text-[13px] transition-colors ${chosen("sub", s.value) ? "border-ink bg-ink text-cream hover:text-cream" : "border-line bg-white/50 hover:border-ink hover:text-ink"}`}
             >
-              {s.value}
+              {prettySub(s.value)}
             </Link>
           ))}
         </div>
       )}
 
       <div className="flex flex-wrap gap-10 mt-10">
-        <aside className="flex-[1_1_220px] max-w-[260px] space-y-8">
+        <aside className="flex-[1_1_220px] max-w-[260px] [&>details]:border-b [&>details]:border-line [&>details]:pb-6 space-y-6">
           <details open className="group">
-            <summary className="eyebrow cursor-pointer list-none">Finish</summary>
+            <summary className="eyebrow cursor-pointer list-none flex justify-between items-center after:content-['+'] after:font-light after:text-base after:text-muted group-open:after:content-['−']">Finish</summary>
             <div className="mt-3 space-y-1">
               {fc.finish.map((x) => (
                 <Link key={x.value} href={href(base, sp, "finish", x.value, true)} aria-pressed={chosen("finish", x.value)} className={`flex items-center gap-2.5 py-1 text-sm ${chosen("finish", x.value) ? "text-bronze font-medium" : ""}`}>
@@ -116,16 +121,16 @@ export function Listing({
               ))}
             </div>
           </details>
-          <details open>
-            <summary className="eyebrow cursor-pointer list-none">Brand</summary>
+          <details open className="group">
+            <summary className="eyebrow cursor-pointer list-none flex justify-between items-center after:content-['+'] after:font-light after:text-base after:text-muted group-open:after:content-['−']">Brand</summary>
             <div className="mt-3">
               {fc.brand.map((x) => (
                 <Chip key={x.value} k="brand" v={x.value} label={`${x.value} (${x.count})`} />
               ))}
             </div>
           </details>
-          <details open>
-            <summary className="eyebrow cursor-pointer list-none">Price</summary>
+          <details open className="group">
+            <summary className="eyebrow cursor-pointer list-none flex justify-between items-center after:content-['+'] after:font-light after:text-base after:text-muted group-open:after:content-['−']">Price</summary>
             <div className="mt-3">
               {PRICE_BANDS.map(([label, min, max]) => {
                 const active = f.min === min && f.max === max;
@@ -145,8 +150,8 @@ export function Listing({
             </div>
           </details>
           {fc.tier.length > 0 && (
-            <details open>
-              <summary className="eyebrow cursor-pointer list-none">Collection</summary>
+            <details open className="group">
+              <summary className="eyebrow cursor-pointer list-none flex justify-between items-center after:content-['+'] after:font-light after:text-base after:text-muted group-open:after:content-['−']">Collection</summary>
               <div className="mt-3">
                 {fc.tier.map((x) => (
                   <Chip key={x.value} k="tier" v={x.value} label={`${x.value} (${x.count})`} />
@@ -161,15 +166,15 @@ export function Listing({
 
         <section className="flex-[999_1_560px] min-w-0">
           <div className="flex flex-wrap justify-between items-center gap-3 mb-8 text-sm">
-            <span className="text-muted">{results.length} products</span>
-            <span className="flex flex-wrap gap-4">
+            <span className="eyebrow !text-[11px] text-muted">{results.length.toLocaleString("en-IN")} pieces</span>
+            <span className="flex flex-wrap gap-5 text-[13px]">
               {[
                 ["featured", "Featured"],
                 ["price-asc", "Price: low to high"],
                 ["price-desc", "Price: high to low"],
                 ["newest", "Newest"],
               ].map(([v, label]) => (
-                <Link key={v} href={href(base, sp, "sort", v)} className={(f.sort ?? "featured") === v ? "text-bronze font-medium" : ""}>
+                <Link key={v} href={href(base, sp, "sort", v)} className={`link-line ${(f.sort ?? "featured") === v ? "text-bronze font-medium !bg-[length:100%_1px]" : "text-muted"}`}>
                   {label}
                 </Link>
               ))}
@@ -180,7 +185,7 @@ export function Listing({
               Nothing matches these filters. <Link href={base} className="underline">Clear filters</Link>
             </p>
           ) : (
-            <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-6 gap-y-12">
+            <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-4 sm:gap-x-6 gap-y-14">
               {shown.map((g) => (
                 <ProductCard key={g.id} group={g} stock={shop.stock} discounts={shop.settings.discounts} />
               ))}
