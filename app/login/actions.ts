@@ -13,23 +13,15 @@ function safeNext(v: FormDataEntryValue | null): string {
   return s.startsWith("/") && !s.startsWith("//") ? s : "/";
 }
 
-export async function signInWithGoogle(form: FormData) {
+/** Preview only: a demo sign-in with any name and email (no real accounts). */
+export async function signInPreview(form: FormData) {
   const next = safeNext(form.get("next"));
-  if (!isLive) {
-    const email = String(form.get("email") ?? "").trim().toLowerCase();
-    const name = String(form.get("name") ?? "").trim() || email;
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) redirect(`/login?next=${encodeURIComponent(next)}&error=email`);
-    (await cookies()).set(PREVIEW_COOKIE, JSON.stringify({ email, name }), { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 30 });
-    redirect(next);
-  }
-  const h = await headers();
-  const origin = `${h.get("x-forwarded-proto") ?? (h.get("host")?.startsWith("localhost") ? "http" : "https")}://${h.get("host")}`;
-  const { data, error } = await (await supabaseAuth()).auth.signInWithOAuth({
-    provider: "google",
-    options: { redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}` },
-  });
-  if (error || !data.url) redirect(`/login?next=${encodeURIComponent(next)}&error=google`);
-  redirect(data.url);
+  if (isLive) redirect(`/login?next=${encodeURIComponent(next)}`);
+  const email = String(form.get("email") ?? "").trim().toLowerCase();
+  const name = String(form.get("name") ?? "").trim() || email;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) redirect(`/login?next=${encodeURIComponent(next)}&error=email`);
+  (await cookies()).set(PREVIEW_COOKIE, JSON.stringify({ email, name }), { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 30 });
+  redirect(next);
 }
 
 /**

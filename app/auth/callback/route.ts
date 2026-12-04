@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { supabaseAuth } from "@/lib/auth";
 
-/** Google (and code-style email links) send people back here; Supabase turns the code into a session cookie. */
+/** Code-style email sign-in links land here; Supabase turns the code into a session cookie. */
 export async function GET(req: Request) {
   const url = new URL(req.url);
   const nextParam = url.searchParams.get("next") ?? "/";
@@ -22,6 +22,5 @@ export async function GET(req: Request) {
     failure = error.message;
   }
   console.error("Sign-in callback failed:", failure);
-  const kind = tokenHash || /verifier|otp|expired|email/i.test(failure) ? "link" : "google";
-  return NextResponse.redirect(new URL(`/login?error=${kind}&next=${encodeURIComponent(next)}`, url.origin));
+    return NextResponse.redirect(new URL(`/login?error=link&next=${encodeURIComponent(next)}`, url.origin));
 }

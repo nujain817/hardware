@@ -36,7 +36,7 @@ function keys() {
   if (url && !/^https:\/\/[a-z0-9]+\.supabase\.co\/?$/.test(url)) bad(`NEXT_PUBLIC_SUPABASE_URL looks wrong: ${url}`, "It should be just https://<project-id>.supabase.co (from Supabase → Connect), with nothing after .co");
   if (secret && !/^(sb_secret_|eyJ)/.test(secret)) bad("SUPABASE_SECRET_KEY doesn't look like a secret key", "It should start with sb_secret_");
   if (pub && !/^(sb_publishable_|eyJ)/.test(pub)) bad("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY doesn't look like a publishable key", "It should start with sb_publishable_");
-  (env.ADMIN_EMAILS || env.OWNER_EMAIL) ? ok(`Admins: ${env.ADMIN_EMAILS || env.OWNER_EMAIL}`) : bad("ADMIN_EMAILS is empty, so nobody can open the admin", "Add ADMIN_EMAILS=your Google email");
+  (env.ADMIN_EMAILS || env.OWNER_EMAIL) ? ok(`Admins: ${env.ADMIN_EMAILS || env.OWNER_EMAIL}`) : bad("ADMIN_EMAILS is empty, so nobody can open the admin", "Add ADMIN_EMAILS=your email address");
   return Boolean(url && secret);
 }
 
@@ -76,7 +76,7 @@ async function check() {
       bad(`table ${t}: ${msg}`, fixFor(msg));
     }
   }
-  console.log(process.exitCode ? "\nFix the ✗ items above, then run npm run db:check again.\n" : "\nAll good. Run npm run dev and sign in with Google.\n");
+  console.log(process.exitCode ? "\nFix the ✗ items above, then run npm run db:check again.\n" : "\nAll good. Run npm run dev and sign in with your email.\n");
 }
 
 async function seed() {

@@ -43,7 +43,7 @@ export async function getUser(): Promise<User | null> {
 }
 
 /**
- * Admins are the Google accounts listed in ADMIN_EMAILS (comma-separated; falls back to OWNER_EMAIL).
+ * Admins are the email addresses listed in ADMIN_EMAILS (comma-separated; falls back to OWNER_EMAIL).
  * With neither set, nobody is an admin, in preview and live alike.
  */
 export function isAdmin(user: User | null): boolean {

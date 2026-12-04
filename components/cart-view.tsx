@@ -58,7 +58,7 @@ export function CartView() {
         <p className="text-xs text-muted mt-2">Prices include GST. Delivery is worked out at checkout from your PIN code.</p>
         <Link href="/checkout" aria-disabled={problems.length > 0} className={`btn w-full mt-6 ${problems.length ? "pointer-events-none opacity-45" : ""}`}>Checkout</Link>
         {problems.length > 0 && <p className="text-xs text-sale mt-3">Fix the items marked above to continue.</p>}
-        <p className="text-xs text-muted mt-4 text-center">You&apos;ll sign in with Google at checkout.</p>
+        <p className="text-xs text-muted mt-4 text-center">You&apos;ll sign in with your email at checkout.</p>
       </aside>
     </div>
   );

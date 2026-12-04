@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { SUPABASE_PUBLIC_KEY, SUPABASE_SECRET_KEY, SUPABASE_URL } from "./lib/supabase-env";
 
-/** Keeps the Google sign-in session fresh on every page view (live mode only). */
+/** Keeps the sign-in session fresh on every page view (live mode only). */
 export async function middleware(req: NextRequest) {
   let res = NextResponse.next({ request: req });
   if (!SUPABASE_URL || !SUPABASE_PUBLIC_KEY || !SUPABASE_SECRET_KEY) return res;
