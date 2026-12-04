@@ -1,14 +1,15 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getUser, isAdmin } from "@/lib/auth";
-import { repo } from "@/lib/data";
+import { isLive, repo } from "@/lib/data";
 import { formatINR } from "@/lib/services/pricing";
 import { STATUS_LABEL } from "@/lib/order-status";
 import { signOut } from "../login/actions";
 
 export const metadata = { title: "Your account" };
 
-export default async function AccountPage() {
+export default async function AccountPage({ searchParams }: { searchParams: Promise<{ password?: string }> }) {
+  const { password } = await searchParams;
   const user = await getUser();
   if (!user) redirect("/login?next=/account");
   const orders = await repo.listOrders({ email: user.email });
@@ -19,9 +20,11 @@ export default async function AccountPage() {
           <p className="eyebrow text-bronze mb-4">Your account</p>
           <h1 className="font-display text-[48px] md:text-[60px] leading-none">{user.name && !user.name.includes("@") ? `Hello, ${user.name.split(" ")[0]}` : "Welcome back"}</h1>
           <p className="text-muted mt-3">{user.email}</p>
+          {password === "updated" && <p className="text-sm mt-3" role="status">Your new password is saved.</p>}
         </div>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3">
           {isAdmin(user) && <Link href="/admin" className="btn btn-outline">Store admin</Link>}
+          {isLive && <Link href="/reset-password" className="btn btn-outline">Change password</Link>}
           <form action={signOut}><button className="btn btn-outline">Sign out</button></form>
         </div>
       </div>

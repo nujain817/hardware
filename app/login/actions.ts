@@ -2,8 +2,8 @@
 
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { isLive } from "@/lib/data";
 import { createClient } from "@supabase/supabase-js";
+import { isLive } from "@/lib/data";
 import { PREVIEW_COOKIE, supabaseAuth } from "@/lib/auth";
 import { SUPABASE_PUBLIC_KEY, SUPABASE_URL } from "@/lib/supabase-env";
 
@@ -13,39 +13,111 @@ function safeNext(v: FormDataEntryValue | null): string {
   return s.startsWith("/") && !s.startsWith("//") ? s : "/";
 }
 
-/** Preview only: a demo sign-in with any name and email (no real accounts). */
-export async function signInPreview(form: FormData) {
-  const next = safeNext(form.get("next"));
-  if (isLive) redirect(`/login?next=${encodeURIComponent(next)}`);
-  const email = String(form.get("email") ?? "").trim().toLowerCase();
-  const name = String(form.get("name") ?? "").trim() || email;
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) redirect(`/login?next=${encodeURIComponent(next)}&error=email`);
-  (await cookies()).set(PREVIEW_COOKIE, JSON.stringify({ email, name }), { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 30 });
-  redirect(next);
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MIN_PASSWORD = 8;
+
+function fields(form: FormData) {
+  return {
+    next: safeNext(form.get("next")),
+    email: String(form.get("email") ?? "").trim().toLowerCase(),
+    password: String(form.get("password") ?? ""),
+    name: String(form.get("name") ?? "").trim(),
+  };
+}
+
+/** Back to the login page in a given mode, keeping the email (never the password). */
+function back(mode: string, next: string, extra: Record<string, string>): never {
+  const q = new URLSearchParams({ mode, next, ...extra });
+  redirect(`/login?${q}`);
+}
+
+async function origin() {
+  const h = await headers();
+  const host = h.get("host") ?? "localhost:3000";
+  return `${h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https")}://${host}`;
 }
 
 /**
- * Live store: emails a one-time sign-in link. It uses the "implicit" flow so the link works
- * even when opened in another browser or the mail app (no code-verifier cookie needed).
- * It lands on /auth/confirm, which reads the session from the link and saves it.
+ * A client for emails Supabase sends (confirm sign-up, reset password). The "implicit" flow puts the
+ * session in the link itself, so it works in whichever browser opens the email. /auth/confirm finishes it.
  */
-export async function signInWithEmail(form: FormData) {
-  const next = safeNext(form.get("next"));
-  const email = String(form.get("email") ?? "").trim().toLowerCase();
-  const back = (q: string) => redirect(`/login?next=${encodeURIComponent(next)}&${q}`);
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) back("error=email");
-  const h = await headers();
-  const origin = `${h.get("x-forwarded-proto") ?? (h.get("host")?.startsWith("localhost") ? "http" : "https")}://${h.get("host")}`;
-  const mailer = createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY, { auth: { flowType: "implicit", persistSession: false, autoRefreshToken: false } });
-  const { error } = await mailer.auth.signInWithOtp({
+const mailer = () => createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY, { auth: { flowType: "implicit", persistSession: false, autoRefreshToken: false } });
+
+function friendly(msg: string): string {
+  if (/invalid login credentials/i.test(msg)) return "wrong";
+  if (/not confirmed/i.test(msg)) return "unconfirmed";
+  if (/already registered|already exists/i.test(msg)) return "exists";
+  if (/rate|too many|seconds/i.test(msg)) return "rate";
+  if (/password/i.test(msg)) return "weak";
+  return "failed";
+}
+
+/** Preview only: a demo sign-in with any name and email (no real accounts). */
+export async function signInPreview(form: FormData) {
+  const { next, email, name } = fields(form);
+  if (isLive) redirect(`/login?next=${encodeURIComponent(next)}`);
+  if (!EMAIL.test(email)) back("signin", next, { error: "email" });
+  (await cookies()).set(PREVIEW_COOKIE, JSON.stringify({ email, name: name || email }), { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 30 });
+  redirect(next);
+}
+
+export async function signIn(form: FormData) {
+  const { next, email, password } = fields(form);
+  if (!EMAIL.test(email)) back("signin", next, { error: "email", email });
+  if (!password) back("signin", next, { error: "wrong", email });
+  const { error } = await (await supabaseAuth()).auth.signInWithPassword({ email, password });
+  if (error) {
+    console.error("Sign in:", error.message);
+    back("signin", next, { error: friendly(error.message), email });
+  }
+  redirect(next);
+}
+
+export async function signUp(form: FormData) {
+  const { next, email, password, name } = fields(form);
+  if (!name) back("signup", next, { error: "name", email });
+  if (!EMAIL.test(email)) back("signup", next, { error: "email", email, name });
+  if (password.length < MIN_PASSWORD) back("signup", next, { error: "short", email, name });
+  if (password !== String(form.get("confirm") ?? "")) back("signup", next, { error: "mismatch", email, name });
+  const { data, error } = await mailer().auth.signUp({
     email,
-    options: { emailRedirectTo: `${origin}/auth/confirm?next=${encodeURIComponent(next)}`, shouldCreateUser: true },
+    password,
+    options: { data: { full_name: name }, emailRedirectTo: `${await origin()}/auth/confirm?next=${encodeURIComponent(next)}` },
   });
   if (error) {
-    console.error("Email sign-in:", error.message);
-    back(/rate|too many|seconds/i.test(error.message) ? "error=rate" : "error=send");
+    console.error("Sign up:", error.message);
+    back("signup", next, { error: friendly(error.message), email, name });
   }
-  back(`sent=${encodeURIComponent(email)}`);
+  // Supabase hides "already registered" when email confirmation is on: it returns a user with no identities.
+  if (data.user && data.user.identities?.length === 0) back("signin", next, { error: "exists", email });
+  if (data.session) {
+    await (await supabaseAuth()).auth.setSession(data.session);
+    redirect(next);
+  }
+  back("signin", next, { info: "confirm", email });
+}
+
+export async function forgotPassword(form: FormData) {
+  const { next, email } = fields(form);
+  if (!EMAIL.test(email)) back("forgot", next, { error: "email", email });
+  const { error } = await mailer().auth.resetPasswordForEmail(email, { redirectTo: `${await origin()}/auth/confirm?next=/reset-password` });
+  if (error) {
+    console.error("Forgot password:", error.message);
+    back("forgot", next, { error: friendly(error.message), email });
+  }
+  back("signin", next, { info: "reset", email });
+}
+
+export async function setNewPassword(form: FormData) {
+  const password = String(form.get("password") ?? "");
+  if (password.length < MIN_PASSWORD) redirect("/reset-password?error=short");
+  if (password !== String(form.get("confirm") ?? "")) redirect("/reset-password?error=mismatch");
+  const { error } = await (await supabaseAuth()).auth.updateUser({ password });
+  if (error) {
+    console.error("New password:", error.message);
+    redirect(`/reset-password?error=${/session|jwt|auth/i.test(error.message) ? "expired" : friendly(error.message)}`);
+  }
+  redirect("/account?password=updated");
 }
 
 export async function signOut() {
