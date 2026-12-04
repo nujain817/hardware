@@ -1,0 +1,97 @@
+/** One row of the product sheet, as written by scripts/import_products.py. */
+export type Product = {
+  code: string;
+  name: string;
+  brand: string;
+  menu: string;
+  category: string;
+  subCategory: string;
+  series: string | null;
+  type: string;
+  finish: string;
+  finishCode: string | null;
+  finishFamily: string;
+  mrp: number;
+  gstPercent: number;
+  tier: "Luxury" | "Premium" | "Popular" | null;
+  fragile: boolean;
+  alsoNeeds: string[];
+  createdAt: string;
+  group: string;
+  slug: string;
+};
+
+/** Stock from the morning Excel, by product code. */
+export type StockMap = Record<string, number>;
+
+export type DiscountRule = {
+  id: string;
+  scope: "product" | "category" | "brand";
+  /** Product code, category name or brand name. */
+  target: string;
+  kind: "percent" | "amount";
+  value: number;
+  active: boolean;
+};
+
+export type DeliveryMethod = "pickup" | "local" | "courier";
+
+export type DeliverySettings = {
+  /** PIN codes that count as "nearby" for local delivery. */
+  localPins: string[];
+  /** Default fee per item, by category, for local and courier delivery (rupees). */
+  categoryFees: Record<string, { local: number; courier: number }>;
+  /** Overrides for single products, by product code. */
+  productFees: Record<string, { local: number; courier: number }>;
+  defaultFee: { local: number; courier: number };
+  /** Orders at or above this total get free delivery. 0 = off. */
+  freeAbove: number;
+  courierEnabled: boolean;
+};
+
+export type CategorySetting = {
+  /** Menu group this category shows under. */
+  menu: string;
+  hidden: boolean;
+};
+
+export type Settings = {
+  discounts: DiscountRule[];
+  delivery: DeliverySettings;
+  categories: Record<string, CategorySetting>;
+  menuOrder: string[];
+  /** Products removed in a daily upload: kept for old orders, hidden from the store. */
+  hiddenCodes: string[];
+};
+
+export type CartLine = { code: string; qty: number };
+
+export type OrderStatus = "pending_payment" | "placed" | "packed" | "dispatched" | "delivered" | "cancelled";
+
+export type OrderLine = {
+  code: string;
+  name: string;
+  finish: string;
+  qty: number;
+  mrp: number;
+  unitPrice: number;
+  deliveryFee: number;
+};
+
+export type Order = {
+  id: string;
+  number: string;
+  createdAt: string;
+  status: OrderStatus;
+  payment: "online" | "cod";
+  paid: boolean;
+  razorpayOrderId?: string;
+  customer: { email: string; name: string; phone: string };
+  address: { line1: string; line2?: string; city: string; state: string; pin: string };
+  gstin?: string;
+  delivery: DeliveryMethod;
+  lines: OrderLine[];
+  subtotal: number;
+  deliveryTotal: number;
+  total: number;
+};

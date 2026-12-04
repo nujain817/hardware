@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #f7f4ef;
+  --color-sand: #efe9df;
+  --color-stone: #eae2d6;
+  --color-line: #e2d9cb;
+  --color-ink: #2b2724;
+  --color-muted: #6b625a;
+  --color-bronze: #7a5c33;
+  --color-gold: #e3c58b;
+  --color-sale: #9a3b1e;
+  --color-ok: #2f6b3f;
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-sans: Manrope, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    background: var(--color-cream);
+    color: var(--color-ink);
+  }
+  body {
+    font-family: var(--font-sans);
+    font-weight: 300;
+    -webkit-font-smoothing: antialiased;
+  }
+  a:hover {
+    color: var(--color-bronze);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-bronze);
+    outline-offset: 2px;
+  }
+}
+
+@utility eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 28px;
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-weight: 500;
+  border: 1px solid var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-cream);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+  &:hover {
+    background: var(--color-bronze);
+    border-color: var(--color-bronze);
+    color: var(--color-cream);
+  }
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+@utility btn-outline {
+  background: transparent;
+  color: var(--color-ink);
+  &:hover {
+    background: var(--color-ink);
+    color: var(--color-cream);
+  }
+}
+
+@utility field {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  border: 1px solid var(--color-line);
+  background: #fff;
+  font: inherit;
+  font-weight: 400;
+}

@@ -1,0 +1,144 @@
+import type { Product, Settings, StockMap } from "../types.ts";
+
+export type ProductGroup = {
+  id: string;
+  /** The variant shown first (first in stock, else first). */
+  lead: Product;
+  variants: Product[];
+};
+
+/** Products the shop shows: not removed in a daily upload, and in a category that isn't switched off. */
+export function visibleProducts(all: Product[], s: Settings): Product[] {
+  const hidden = new Set(s.hiddenCodes);
+  return all
+    .filter((p) => !hidden.has(p.code) && !s.categories[p.category]?.hidden)
+    .map((p) => {
+      const menu = s.categories[p.category]?.menu;
+      return menu && menu !== p.menu ? { ...p, menu } : p;
+    });
+}
+
+/** One product page per group; finishes of the same item are variants. */
+export function groupProducts(products: Product[], stock: StockMap): ProductGroup[] {
+  const map = new Map<string, Product[]>();
+  for (const p of products) {
+    const list = map.get(p.group);
+    if (list) list.push(p);
+    else map.set(p.group, [p]);
+  }
+  return [...map.entries()].map(([id, variants]) => ({
+    id,
+    variants,
+    lead: variants.find((v) => (stock[v.code] ?? 0) > 0) ?? variants[0],
+  }));
+}
+
+export type Filters = {
+  q?: string;
+  menu?: string;
+  sub?: string;
+  brand?: string[];
+  finish?: string[];
+  tier?: string[];
+  min?: number;
+  max?: number;
+  inStock?: boolean;
+  sort?: "featured" | "price-asc" | "price-desc" | "newest" | "name";
+};
+
+function matchesQuery(p: Product, q: string): boolean {
+  const hay = `${p.name} ${p.code} ${p.brand} ${p.series ?? ""} ${p.subCategory} ${p.finish}`.toLowerCase();
+  return q
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean)
+    .every((w) => hay.includes(w));
+}
+
+/** dd/mm/yyyy or m/d/yyyy strings from the sheet → sortable number. Unknown → 0. */
+function dateKey(s: string): number {
+  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s ?? "");
+  return m ? Number(m[3]) * 10000 + Number(m[1]) * 100 + Number(m[2]) : 0;
+}
+
+export function filterGroups(
+  groups: ProductGroup[],
+  f: Filters,
+  stock: StockMap,
+  priceOf: (p: Product) => number,
+): ProductGroup[] {
+  const tierRank = { Luxury: 0, Premium: 1, Popular: 2 } as const;
+  const out = groups.filter((g) => {
+    const p = g.lead;
+    if (f.menu && p.menu !== f.menu) return false;
+    if (f.sub && p.subCategory !== f.sub) return false;
+    if (f.brand?.length && !f.brand.includes(p.brand)) return false;
+    if (f.tier?.length && !(p.tier && f.tier.includes(p.tier))) return false;
+    if (f.finish?.length && !g.variants.some((v) => f.finish!.includes(v.finishFamily))) return false;
+    const price = priceOf(p);
+    if (f.min != null && price < f.min) return false;
+    if (f.max != null && price > f.max) return false;
+    if (f.inStock && !g.variants.some((v) => (stock[v.code] ?? 0) > 0)) return false;
+    if (f.q && !g.variants.some((v) => matchesQuery(v, f.q!))) return false;
+    return true;
+  });
+  const by = f.sort ?? "featured";
+  const cmp: Record<string, (a: ProductGroup, b: ProductGroup) => number> = {
+    featured: (a, b) =>
+      (tierRank[a.lead.tier ?? "Popular"] ?? 3) - (tierRank[b.lead.tier ?? "Popular"] ?? 3) ||
+      Number((stock[b.lead.code] ?? 0) > 0) - Number((stock[a.lead.code] ?? 0) > 0) ||
+      priceOf(b.lead) - priceOf(a.lead),
+    "price-asc": (a, b) => priceOf(a.lead) - priceOf(b.lead),
+    "price-desc": (a, b) => priceOf(b.lead) - priceOf(a.lead),
+    newest: (a, b) => dateKey(b.lead.createdAt) - dateKey(a.lead.createdAt),
+    name: (a, b) => a.lead.name.localeCompare(b.lead.name),
+  };
+  return out.sort(cmp[by] ?? cmp.featured);
+}
+
+export type Facet = { value: string; count: number };
+
+export function facets(groups: ProductGroup[]) {
+  const count = (pick: (g: ProductGroup) => string[]) => {
+    const m = new Map<string, number>();
+    for (const g of groups) for (const v of new Set(pick(g))) m.set(v, (m.get(v) ?? 0) + 1);
+    return [...m.entries()].map(([value, count]) => ({ value, count })).sort((a, b) => b.count - a.count);
+  };
+  return {
+    brand: count((g) => [g.lead.brand]),
+    finish: count((g) => g.variants.map((v) => v.finishFamily).filter((f) => f !== "Not applicable")),
+    sub: count((g) => [g.lead.subCategory]),
+    tier: count((g) => (g.lead.tier ? [g.lead.tier] : [])),
+  };
+}
+
+/** Readable product name: the sheet has some names in capitals. */
+export function displayName(name: string): string {
+  if (name !== name.toUpperCase()) return name;
+  return name
+    .toLowerCase()
+    .replace(/\b([a-z])/g, (c) => c.toUpperCase())
+    .replace(/\b(Mm|Cm|Wc|Hs|Sh|Mf|Ss)\b/g, (w) => w.toUpperCase());
+}
+
+export function slugify(s: string): string {
+  return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+/** Finish family → swatch colour for the finish picker. */
+export const FINISH_SWATCH: Record<string, string> = {
+  Chrome: "linear-gradient(135deg,#8E959B,#E3E6E8 55%,#9AA1A7)",
+  Black: "#2B2A28",
+  Gold: "linear-gradient(135deg,#8E6B2E,#D8B66A 55%,#9C7836)",
+  "Rose Gold": "linear-gradient(135deg,#8A5A4A,#D2A08C 55%,#946553)",
+  Bronze: "linear-gradient(135deg,#4A3523,#8C6B47 55%,#5A4029)",
+  Brass: "linear-gradient(135deg,#7A6232,#C2A35E 55%,#836A37)",
+  Copper: "linear-gradient(135deg,#7A3E22,#C27A52 55%,#84472A)",
+  Nickel: "linear-gradient(135deg,#7C7870,#CFCAC0 55%,#87837A)",
+  "Stainless Steel": "linear-gradient(135deg,#7E8286,#C9CCCF 55%,#888C90)",
+  White: "#FBFAF7",
+  Grey: "#8D8F91",
+  "Mixed finish": "linear-gradient(135deg,#2B2A28 50%,#D8B66A 50%)",
+  Other: "#CFC6B8",
+  "Not applicable": "#E2D9CB",
+};

@@ -1,0 +1,47 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getUser, isAdmin } from "@/lib/auth";
+import { repo } from "@/lib/data";
+import { formatINR } from "@/lib/services/pricing";
+import { STATUS_LABEL } from "@/lib/order-status";
+import { signOut } from "../login/actions";
+
+export const metadata = { title: "Your account" };
+
+export default async function AccountPage() {
+  const user = await getUser();
+  if (!user) redirect("/login?next=/account");
+  const orders = await repo.listOrders({ email: user.email });
+  return (
+    <div className="mx-auto max-w-[900px] px-4 sm:px-8 pt-12">
+      <div className="flex flex-wrap justify-between items-end gap-4 mb-10">
+        <div>
+          <h1 className="font-display text-5xl">Hello, {user.name.split(" ")[0]}</h1>
+          <p className="text-muted mt-1">{user.email}</p>
+        </div>
+        <div className="flex gap-3">
+          {isAdmin(user) && <Link href="/admin" className="btn btn-outline">Store admin</Link>}
+          <form action={signOut}><button className="btn btn-outline">Sign out</button></form>
+        </div>
+      </div>
+      <h2 className="eyebrow mb-4">Your orders</h2>
+      {orders.length === 0 ? (
+        <p className="text-muted">No orders yet.</p>
+      ) : (
+        <ul className="divide-y divide-line border-y border-line">
+          {orders.map((o) => (
+            <li key={o.id}>
+              <Link href={`/account/orders/${o.id}`} className="py-5 flex flex-wrap justify-between gap-4">
+                <span>
+                  <span className="font-medium">{o.number}</span>
+                  <span className="text-muted text-sm ml-3">{new Date(o.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</span>
+                </span>
+                <span className="text-sm">{STATUS_LABEL[o.status]} · {formatINR(o.total)}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
