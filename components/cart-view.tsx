@@ -32,10 +32,13 @@ export function CartView() {
                   <p className="text-sm text-muted">{i.finish} · {i.code}</p>
                   {i.qty > i.stock && <p className="text-sm text-sale mt-1">{i.stock ? `Only ${i.stock} left. Please lower the quantity.` : "Out of stock now."}</p>}
                 </div>
-                <div className="flex border border-line bg-white">
-                  <button type="button" aria-label="Fewer" className="w-10 h-10" onClick={() => setQty(i.code, i.qty - 1)}>−</button>
-                  <span className="w-10 grid place-items-center">{i.qty}</span>
-                  <button type="button" aria-label="More" className="w-10 h-10" disabled={i.qty >= i.stock} onClick={() => setQty(i.code, i.qty + 1)}>+</button>
+                <div className="flex flex-col items-center gap-1.5">
+                  <div className="flex h-11 border border-line bg-white">
+                    <button type="button" aria-label={`Fewer ${i.name}`} className="qty-btn" disabled={i.qty <= 1} title={i.qty <= 1 ? "Use Remove to take it out of your bag" : undefined} onClick={() => setQty(i.code, i.qty - 1)}>−</button>
+                    <span className="w-10 grid place-items-center" aria-live="polite">{i.qty}</span>
+                    <button type="button" aria-label={`More ${i.name}`} className="qty-btn" disabled={i.qty >= i.stock} onClick={() => setQty(i.code, i.qty + 1)}>+</button>
+                  </div>
+                  {i.stock > 0 && i.qty >= i.stock && <p className="text-[11px] text-bronze">Only {i.stock} in stock</p>}
                 </div>
                 <div className="w-28 text-right">
                   <p>{inr(i.price * i.qty)}</p>

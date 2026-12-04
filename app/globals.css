@@ -133,3 +133,20 @@
   .rise, .hero-rain path { animation: none; }
   .brushed::after { transition: none; }
 }
+
+/* Quantity stepper buttons: clear hover, and obviously greyed out at a limit. */
+@utility qty-btn {
+  width: 44px;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  cursor: pointer;
+  transition: background 0.2s, opacity 0.2s;
+  &:hover:not(:disabled) {
+    background: var(--color-sand);
+  }
+  &:disabled {
+    opacity: 0.25;
+    cursor: not-allowed;
+  }
+}

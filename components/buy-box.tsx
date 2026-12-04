@@ -16,9 +16,9 @@ export function BuyBox({ code, max }: { code: string; max: number }) {
   return (
     <div className="flex flex-wrap gap-3 items-stretch">
       <div className="flex border border-line bg-white">
-        <button type="button" aria-label="Fewer" className="w-11" onClick={() => setQty(Math.max(1, q - 1))}>−</button>
+        <button type="button" aria-label="Fewer" className="qty-btn" disabled={q <= 1} onClick={() => setQty(Math.max(1, q - 1))}>−</button>
         <span className="w-10 grid place-items-center" aria-live="polite">{q}</span>
-        <button type="button" aria-label="More" className="w-11" onClick={() => setQty(Math.min(room, q + 1))} disabled={q >= room}>+</button>
+        <button type="button" aria-label="More" className="qty-btn" onClick={() => setQty(Math.min(room, q + 1))} disabled={q >= room}>+</button>
       </div>
       <button type="button" className="btn flex-1" disabled={room <= 0}
         onClick={() => { add(code, q); setAdded(true); setTimeout(() => setAdded(false), 2000); }}>
@@ -28,6 +28,7 @@ export function BuyBox({ code, max }: { code: string; max: number }) {
         onClick={() => { add(code, q); router.push("/checkout"); }}>
         Buy now
       </button>
+      {room > 0 && q >= room && max > 1 && <p className="w-full text-[11px] text-bronze -mt-1">{inCart ? `${inCart} already in your bag. ` : ""}Only {max} in stock.</p>}
     </div>
   );
 }
