@@ -11,6 +11,7 @@ import "./globals.css";
 import { CartProvider } from "@/components/cart-context";
 import { CartLink } from "@/components/cart-link";
 import { AuthHashForward } from "@/components/auth-hash-forward";
+import { MobileMenu } from "@/components/mobile-menu";
 import { loadShop } from "@/lib/shop";
 import { getUser } from "@/lib/auth";
 import { isLive } from "@/lib/data";
@@ -38,22 +39,29 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             Store pickup <span className="text-gold mx-2">·</span> Cash on delivery <span className="text-gold mx-2">·</span> GST invoice on every order
           </div>
           <div className="sticky top-0 z-40 bg-cream/90 backdrop-blur-md border-b border-line">
-            <header className="mx-auto w-full max-w-[1360px] px-4 sm:px-8 py-4 sm:py-5 flex md:grid md:grid-cols-[1fr_auto_1fr] items-center justify-between gap-3 md:gap-4">
+            <header className="mx-auto w-full max-w-[1360px] px-4 sm:px-8 py-3.5 sm:py-5 grid grid-cols-[1fr_auto_1fr] items-center gap-3 md:gap-4">
+              <div className="md:hidden">
+                <MobileMenu
+                  menus={menus.map((m) => ({ name: m.name, href: `/c/${slugify(m.name)}`, count: m.count }))}
+                  signedIn={Boolean(user)}
+                  storeName={STORE.name}
+                  whatsapp={STORE.whatsapp}
+                />
+              </div>
               <form action="/search" className="hidden md:flex items-center gap-2.5 border-b border-line focus-within:border-ink transition-colors max-w-[260px]">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" className="text-muted shrink-0" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
                 <label htmlFor="q" className="sr-only">Search</label>
                 <input id="q" name="q" placeholder="Search products or codes" className="bg-transparent py-2 text-sm outline-none w-full placeholder:text-muted" />
               </form>
-              <Link href="/" className="font-display text-xl sm:text-[34px] leading-none tracking-[0.12em] sm:tracking-[0.28em] uppercase md:text-center whitespace-nowrap hover:text-ink">
+              <Link href="/" className="font-display text-[22px] sm:text-[34px] leading-none tracking-[0.14em] sm:tracking-[0.28em] uppercase text-center whitespace-nowrap hover:text-ink">
                 {STORE.name}
               </Link>
               <nav aria-label="Account" className="flex justify-end items-center gap-3 sm:gap-6 eyebrow !text-[10px] sm:!text-[11px] !tracking-[0.12em] sm:!tracking-[0.2em] whitespace-nowrap">
-                <Link href="/search" className="md:hidden">Search</Link>
-                <Link href={user ? "/account" : "/login"} className="link-line">{user ? "Account" : "Sign in"}</Link>
+                <Link href={user ? "/account" : "/login"} className="link-line hidden md:inline">{user ? "Account" : "Sign in"}</Link>
                 <CartLink />
               </nav>
             </header>
-            <nav aria-label="Categories" className="border-t border-line overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <nav aria-label="Categories" className="hidden md:block border-t border-line overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {/* Phones/tablets: one row that scrolls from the first item. Desktop: centred, wraps rather than clipping. */}
               <ul className="w-max min-w-full lg:w-auto lg:max-w-[1360px] mx-auto px-4 sm:px-8 py-3.5 flex justify-start lg:flex-wrap lg:justify-center gap-x-6 lg:gap-x-5 xl:gap-x-7 2xl:gap-x-9 gap-y-2.5 eyebrow !text-[11px] lg:!text-[10px] xl:!text-[11px] !tracking-[0.14em] lg:!tracking-[0.1em] xl:!tracking-[0.13em] 2xl:!tracking-[0.2em] whitespace-nowrap">
                 {menus.map((m) => (
