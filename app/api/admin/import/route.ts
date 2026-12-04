@@ -10,7 +10,7 @@ const MAX_BYTES = 15 * 1024 * 1024;
 export async function POST(req: Request) {
   if (!isAdmin(await getUser())) return NextResponse.json({ error: "Not allowed." }, { status: 403 });
   const mode = new URL(req.url).searchParams.get("mode") === "apply" ? "apply" : "preview";
-  const file = (await req.formData()).get("file");
+  const file = (await req.formData().catch(() => null))?.get("file");
   if (!(file instanceof File)) return NextResponse.json({ error: "Choose an Excel file." }, { status: 400 });
   if (file.size > MAX_BYTES) return NextResponse.json({ error: "That file is too large." }, { status: 413 });
 

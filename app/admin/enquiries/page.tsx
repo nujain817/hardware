@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/admin-guard";
 import Link from "next/link";
 import { repo } from "@/lib/data/exports";
 import { ENQUIRY_STATUSES } from "@/lib/services/enquiry";
@@ -9,6 +10,7 @@ const LABEL = { new: "New", contacted: "Contacted", closed: "Closed" } as const;
 type Props = { searchParams: Promise<{ status?: string }> };
 
 export default async function AdminEnquiries({ searchParams }: Props) {
+  await requireAdmin();
   const { status = "new" } = await searchParams;
   const all = await repo.listEnquiries();
   const shown = status === "all" ? all : all.filter((e) => e.status === status);

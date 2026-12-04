@@ -1,6 +1,8 @@
+import { requireAdmin } from "@/lib/admin-guard";
 import { ImportForm } from "@/components/admin/import-form";
 
-export default function ImportPage() {
+export default async function ImportPage() {
+  await requireAdmin();
   return (
     <div className="max-w-[900px]">
       <p className="text-muted mb-8">

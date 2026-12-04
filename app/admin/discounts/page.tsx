@@ -1,7 +1,9 @@
+import { requireAdmin } from "@/lib/admin-guard";
 import { repo } from "@/lib/data/exports";
 import { addDiscount, toggleDiscount } from "../actions";
 
 export default async function DiscountsPage() {
+  await requireAdmin();
   const [s, { products }] = await Promise.all([repo.getSettings(), repo.getCatalog()]);
   const brands = [...new Set(products.map((p) => p.brand))].sort();
   const categories = Object.keys(s.categories).sort();

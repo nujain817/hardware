@@ -1,7 +1,9 @@
+import { requireAdmin } from "@/lib/admin-guard";
 import { repo } from "@/lib/data/exports";
 import { saveDelivery, saveProductFee } from "../actions";
 
 export default async function DeliveryPage() {
+  await requireAdmin();
   const s = await repo.getSettings();
   const d = s.delivery;
   const cats = Object.keys(s.categories).sort();

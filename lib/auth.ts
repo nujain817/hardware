@@ -41,13 +41,16 @@ export async function getUser(): Promise<User | null> {
   }
 }
 
-/** Admins are the Google accounts listed in ADMIN_EMAILS. In preview with no list, any signed-in user. */
+/**
+ * Admins are the Google accounts listed in ADMIN_EMAILS (comma-separated; falls back to OWNER_EMAIL).
+ * With neither set, nobody is an admin, in preview and live alike.
+ */
 export function isAdmin(user: User | null): boolean {
   if (!user) return false;
-  const list = (process.env.ADMIN_EMAILS ?? "")
+  const list = (process.env.ADMIN_EMAILS || process.env.OWNER_EMAIL || "")
     .split(",")
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean);
-  if (!list.length) return !isLive;
+  if (!list.length) return false;
   return list.includes(user.email.toLowerCase());
 }

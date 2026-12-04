@@ -1,7 +1,9 @@
+import { requireAdmin } from "@/lib/admin-guard";
 import { repo } from "@/lib/data/exports";
 import { saveCategories } from "../actions";
 
 export default async function CategoriesPage() {
+  await requireAdmin();
   const [s, { products }] = await Promise.all([repo.getSettings(), repo.getCatalog()]);
   const counts = new Map<string, number>();
   for (const p of products) counts.set(p.category, (counts.get(p.category) ?? 0) + 1);

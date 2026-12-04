@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/admin-guard";
 import Link from "next/link";
 import { repo, ORDER_STATUSES } from "@/lib/data/exports";
 import { formatINR } from "@/lib/services/pricing";
@@ -7,6 +8,7 @@ import { setOrderStatus } from "./actions";
 type Props = { searchParams: Promise<{ status?: string }> };
 
 export default async function AdminOrders({ searchParams }: Props) {
+  await requireAdmin();
   const { status } = await searchParams;
   const all = await repo.listOrders();
   const orders = status ? all.filter((o) => o.status === status) : all.filter((o) => o.status !== "pending_payment");
