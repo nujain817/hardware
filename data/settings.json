@@ -1,0 +1,115 @@
+{
+ "discounts": [],
+ "delivery": {
+  "localPins": [],
+  "categoryFees": {},
+  "productFees": {},
+  "defaultFee": {
+   "local": 300,
+   "courier": 800
+  },
+  "freeAbove": 0,
+  "courierEnabled": true
+ },
+ "categories": {
+  "Showering": {
+   "menu": "Showers",
+   "hidden": false
+  },
+  "Tub & Shower": {
+   "menu": "Showers",
+   "hidden": false
+  },
+  "Steam Generator": {
+   "menu": "Showers",
+   "hidden": false
+  },
+  "Shower Seat": {
+   "menu": "Showers",
+   "hidden": false
+  },
+  "Lav Faucets": {
+   "menu": "Basin Faucets",
+   "hidden": false
+  },
+  "Sanitaryware": {
+   "menu": "Sanitaryware",
+   "hidden": false
+  },
+  "WC Connector": {
+   "menu": "Sanitaryware",
+   "hidden": false
+  },
+  "Stone Basins": {
+   "menu": "Sanitaryware",
+   "hidden": false
+  },
+  "Fittings & Allied": {
+   "menu": "Fittings & Drains",
+   "hidden": false
+  },
+  "Kitchen Faucets": {
+   "menu": "Kitchen",
+   "hidden": false
+  },
+  "Kitchen Sink": {
+   "menu": "Kitchen",
+   "hidden": false
+  },
+  "Bath Tub": {
+   "menu": "Bath Tubs, Vanities & Accessories",
+   "hidden": false
+  },
+  "Vanity": {
+   "menu": "Bath Tubs, Vanities & Accessories",
+   "hidden": false
+  },
+  "Mirror": {
+   "menu": "Bath Tubs, Vanities & Accessories",
+   "hidden": false
+  },
+  "Accessories": {
+   "menu": "Bath Tubs, Vanities & Accessories",
+   "hidden": false
+  },
+  "Hardware": {
+   "menu": "Bath Tubs, Vanities & Accessories",
+   "hidden": false
+  },
+  "Tiles": {
+   "menu": "Tiles & Surfaces",
+   "hidden": false
+  },
+  "Porcelain Slabs": {
+   "menu": "Tiles & Surfaces",
+   "hidden": false
+  },
+  "Marble Slab": {
+   "menu": "Tiles & Surfaces",
+   "hidden": false
+  },
+  "Spares": {
+   "menu": "Spares & Utilities",
+   "hidden": false
+  },
+  "Stainless Steel Water Tank": {
+   "menu": "Spares & Utilities",
+   "hidden": false
+  },
+  "Heat Pump": {
+   "menu": "Spares & Utilities",
+   "hidden": false
+  }
+ },
+ "menuOrder": [
+  "Showers",
+  "Basin Faucets",
+  "Sanitaryware",
+  "Kitchen",
+  "Fittings & Drains",
+  "Bath Tubs, Vanities & Accessories",
+  "Tiles & Surfaces",
+  "Spares & Utilities"
+ ],
+ "hiddenCodes": []
+}

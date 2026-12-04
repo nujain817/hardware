@@ -1,0 +1,30 @@
+-- Run once in the Supabase SQL editor for the live store.
+-- The website talks to these tables from the server with the service-role key;
+-- row level security is on with no public policies, so browsers can't read them directly.
+
+create table if not exists products (
+  code text primary key,
+  data jsonb not null,          -- product details from the Excel (see lib/types.ts Product)
+  excel_stock integer not null default 0,
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists settings (
+  id integer primary key check (id = 1),
+  data jsonb not null           -- discounts, delivery fees, category settings, hidden products
+);
+
+create table if not exists orders (
+  id uuid primary key,
+  number text unique not null,
+  created_at timestamptz not null default now(),
+  status text not null,
+  customer_email text not null,
+  data jsonb not null
+);
+create index if not exists orders_customer_email on orders (customer_email);
+create index if not exists orders_status on orders (status);
+
+alter table products enable row level security;
+alter table settings enable row level security;
+alter table orders enable row level security;

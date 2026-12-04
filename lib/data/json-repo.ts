@@ -1,0 +1,87 @@
+/**
+ * Preview data store: starts from the JSON files in /data and keeps changes in memory,
+ * also saving them to .data/store.json when the disk is writable (local development).
+ * Hosted previews reset when the server restarts. Use Supabase for the live store.
+ */
+import { promises as fs } from "node:fs";
+import path from "node:path";
+import type { Order, Product, Settings, StockMap } from "../types.ts";
+import type { Repo } from "./repo.ts";
+
+type State = { products: Product[]; stock: StockMap; settings: Settings; orders: Order[] };
+
+const DATA = path.join(process.cwd(), "data");
+const SAVE = path.join(process.cwd(), ".data", "store.json");
+
+let state: Promise<State> | null = null;
+
+async function load(): Promise<State> {
+  try {
+    return JSON.parse(await fs.readFile(SAVE, "utf8")) as State;
+  } catch {
+    const read = async <T,>(f: string) => JSON.parse(await fs.readFile(path.join(DATA, f), "utf8")) as T;
+    return {
+      products: await read<Product[]>("products.json"),
+      stock: await read<StockMap>("stock.json"),
+      settings: await read<Settings>("settings.json"),
+      orders: [],
+    };
+  }
+}
+
+async function persist(s: State) {
+  try {
+    await fs.mkdir(path.dirname(SAVE), { recursive: true });
+    await fs.writeFile(SAVE, JSON.stringify(s));
+  } catch {
+    // Read-only disk (hosted preview): keep in memory only.
+  }
+}
+
+const get = () => (state ??= load());
+const clone = <T,>(v: T): T => structuredClone(v);
+
+export const jsonRepo: Repo = {
+  mode: "preview",
+  async getCatalog() {
+    const s = await get();
+    return { products: s.products, stock: s.stock };
+  },
+  async saveCatalog(products, stock) {
+    const s = await get();
+    s.products = products;
+    s.stock = stock;
+    await persist(s);
+  },
+  async getSettings() {
+    return clone((await get()).settings);
+  },
+  async saveSettings(settings) {
+    const s = await get();
+    s.settings = clone(settings);
+    await persist(s);
+  },
+  async listOrders(filter) {
+    const s = await get();
+    return clone(s.orders.filter((o) => !filter?.email || o.customer.email === filter.email)).sort((a, b) =>
+      b.createdAt.localeCompare(a.createdAt),
+    );
+  },
+  async getOrder(id) {
+    const o = (await get()).orders.find((x) => x.id === id);
+    return o ? clone(o) : null;
+  },
+  async createOrder(order) {
+    const s = await get();
+    s.orders.push(clone(order));
+    await persist(s);
+  },
+  async updateOrder(id, patch) {
+    const s = await get();
+    const o = s.orders.find((x) => x.id === id);
+    if (!o) return null;
+    Object.assign(o, patch);
+    await persist(s);
+    return clone(o);
+  },
+};
