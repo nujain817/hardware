@@ -5,10 +5,13 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Enquiry, Order, Product, Settings, StockMap } from "../types.ts";
 import type { Repo } from "./repo.ts";
+import { SUPABASE_SECRET_KEY, SUPABASE_URL } from "../supabase-env.ts";
+import { promises as fs } from "node:fs";
+import path from "node:path";
 
 let client: SupabaseClient | null = null;
 function db(): SupabaseClient {
-  client ??= createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+  client ??= createClient(SUPABASE_URL, SUPABASE_SECRET_KEY, {
     auth: { persistSession: false },
   });
   return client;
@@ -45,8 +48,10 @@ export const supabaseRepo: Repo = {
     }
   },
   async getSettings() {
-    const row = check(await db().from("settings").select("data").eq("id", 1).single()) as { data: Settings };
-    return row.data;
+    const rows = check(await db().from("settings").select("data").eq("id", 1).limit(1)) as { data: Settings }[];
+    if (rows[0]) return rows[0].data;
+    // First run before `npm run db:seed`: start from the default settings shipped with the code.
+    return JSON.parse(await fs.readFile(path.join(process.cwd(), "data", "settings.json"), "utf8")) as Settings;
   },
   async saveSettings(settings) {
     check(await db().from("settings").upsert({ id: 1, data: settings }));

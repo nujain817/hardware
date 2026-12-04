@@ -9,7 +9,9 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "test": "node --test --experimental-strip-types tests/*.test.ts",
-    "import:excel": "python3 scripts/import_products.py"
+    "import:excel": "python3 scripts/import_products.py",
+    "db:check": "node scripts/db.mjs check",
+    "db:seed": "node scripts/db.mjs seed"
   },
   "dependencies": {
     "@fontsource/cormorant-garamond": "^5.3.0",

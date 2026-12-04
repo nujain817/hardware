@@ -2,6 +2,7 @@ import "server-only";
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
 import { isLive } from "./data/index.ts";
+import { SUPABASE_PUBLIC_KEY, SUPABASE_URL } from "./supabase-env.ts";
 
 export type User = { email: string; name: string };
 
@@ -10,7 +11,7 @@ export const PREVIEW_COOKIE = "preview_user";
 /** Supabase client bound to the request cookies (live mode only). */
 export async function supabaseAuth() {
   const jar = await cookies();
-  return createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+  return createServerClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY, {
     cookies: {
       getAll: () => jar.getAll(),
       setAll: (list) => {
