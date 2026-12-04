@@ -6,6 +6,7 @@ export const metadata = { title: "Admin", robots: { index: false } };
 
 const NAV = [
   ["/admin", "Orders"],
+  ["/admin/enquiries", "Enquiries"],
   ["/admin/import", "Daily Excel upload"],
   ["/admin/discounts", "Discounts"],
   ["/admin/delivery", "Delivery fees"],

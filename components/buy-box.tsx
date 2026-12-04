@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCart } from "./cart-context";
 
@@ -11,7 +12,13 @@ export function BuyBox({ code, max }: { code: string; max: number }) {
   const room = Math.max(0, max - inCart);
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
-  if (max <= 0) return <p className="text-sm text-muted">Currently unavailable. Call or WhatsApp us to order it in.</p>;
+  if (max <= 0)
+    return (
+      <div className="border border-line bg-sand p-5 flex flex-wrap items-center justify-between gap-4">
+        <p className="text-sm text-muted">Currently out of stock. We can usually order it in for you.</p>
+        <Link href={`/enquiry?product=${encodeURIComponent(code)}`} className="btn">Enquire about this piece</Link>
+      </div>
+    );
   const q = Math.min(qty, Math.max(1, room));
   return (
     <div className="flex flex-wrap gap-3 items-stretch">

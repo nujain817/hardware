@@ -78,3 +78,15 @@ test("orders are priced on the server and checked against stock", () => {
   const badPin = buildOrder({ ...input, address: { ...input.address, pin: "560001" } }, ctx);
   assert.ok("errors" in badPin);
 });
+
+import { enquiryNumber, validateEnquiry } from "../lib/services/enquiry.ts";
+
+test("enquiry validation", () => {
+  const bad = validateEnquiry({ name: "A", phone: "123", lookingFor: "" });
+  assert.equal(bad.ok, false);
+  const good = validateEnquiry({ name: "Asha", phone: "98765 43210", lookingFor: "Brizo Litze shower in bronze", email: "" });
+  assert.ok(good.ok);
+  if (good.ok) assert.equal(good.value.phone, "9876543210");
+  assert.equal(validateEnquiry({ name: "Asha", phone: "+919876543210", lookingFor: "Basin", email: "nope" }).ok, false);
+  assert.match(enquiryNumber(new Date("2026-12-04T10:00:00Z"), "7f3a1234-0000"), /^EQ261204-7F3A$/);
+});

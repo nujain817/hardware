@@ -3,7 +3,7 @@
  * service-role key, so every access rule is enforced in the API layer before calling it.
  */
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import type { Order, Product, Settings, StockMap } from "../types.ts";
+import type { Enquiry, Order, Product, Settings, StockMap } from "../types.ts";
 import type { Repo } from "./repo.ts";
 
 let client: SupabaseClient | null = null;
@@ -77,6 +77,20 @@ export const supabaseRepo: Repo = {
     if (!current) return null;
     const next = { ...current, ...patch };
     check(await db().from("orders").update({ status: next.status, data: next }).eq("id", id));
+    return next;
+  },
+  async listEnquiries() {
+    const rows = check(await db().from("enquiries").select("data").order("created_at", { ascending: false }).limit(1000)) as { data: Enquiry }[];
+    return rows.map((r) => r.data);
+  },
+  async createEnquiry(e) {
+    check(await db().from("enquiries").insert({ id: e.id, created_at: e.createdAt, status: e.status, data: e }));
+  },
+  async updateEnquiry(id, patch) {
+    const rows = check(await db().from("enquiries").select("data").eq("id", id).limit(1)) as { data: Enquiry }[];
+    if (!rows[0]) return null;
+    const next = { ...rows[0].data, ...patch };
+    check(await db().from("enquiries").update({ status: next.status, data: next }).eq("id", id));
     return next;
   },
 };

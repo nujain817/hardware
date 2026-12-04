@@ -1,6 +1,6 @@
 import "server-only";
 import { formatINR } from "../services/pricing.ts";
-import type { Order } from "../types.ts";
+import type { Enquiry, Order } from "../types.ts";
 import { STORE } from "../store-config.ts";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -35,4 +35,27 @@ export async function sendOrderEmails(o: Order): Promise<void> {
     body: JSON.stringify({ from, to, subject: `Order ${o.number} confirmed`, html: orderHtml(o) }),
   });
   if (!res.ok) console.error(`[email] order ${o.number} failed: ${res.status}`);
+}
+
+/** Tells the owner about a new product enquiry. Logs instead when email isn't set up. */
+export async function sendEnquiryEmail(e: Enquiry): Promise<void> {
+  const key = process.env.RESEND_API_KEY;
+  const from = process.env.ORDER_EMAIL_FROM;
+  const to = process.env.OWNER_EMAIL;
+  if (!key || !from || !to) {
+    console.info(`[email] would send enquiry ${e.number} to the owner`);
+    return;
+  }
+  const rows = (
+    [["Name", e.name], ["Mobile", e.phone], ["Email", e.email], ["City", e.city], ["Looking for", e.lookingFor], ["Brand", e.brand], ["Quantity", e.quantity], ["Details", e.details], ["Came from", e.source]] as const
+  )
+    .filter(([, v]) => v)
+    .map(([k, v]) => `<tr><td><b>${k}</b></td><td>${esc(v)}</td></tr>`)
+    .join("");
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ from, to: [to], ...(e.email ? { reply_to: e.email } : {}), subject: `New enquiry ${e.number}: ${e.lookingFor.slice(0, 60)}`, html: `<table>${rows}</table>` }),
+  });
+  if (!res.ok) console.error(`[email] enquiry ${e.number} failed: ${res.status}`);
 }

@@ -85,6 +85,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <Link href="/info/shipping" className="block hover:text-gold">Delivery &amp; pickup</Link>
                 <Link href="/info/returns" className="block hover:text-gold">Returns &amp; cancellation</Link>
                 <Link href="/account" className="block hover:text-gold">Track your order</Link>
+                <Link href="/enquiry" className="block hover:text-gold">Can&apos;t find a product?</Link>
                 <Link href="/info/contact" className="block hover:text-gold">Contact us</Link>
               </div>
               <div>

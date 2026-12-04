@@ -233,7 +233,8 @@ export function Listing({
           </div>
           {shown.length === 0 ? (
             <p className="text-muted py-16">
-              Nothing matches these filters. <Link href={base} className="underline">Clear filters</Link>
+              Nothing matches these filters. <Link href={base} className="underline">Clear filters</Link>, or{" "}
+              <Link href={`/enquiry${f.q ? `?q=${encodeURIComponent(f.q)}` : ""}`} className="underline text-bronze">ask us to find it for you</Link>.
             </p>
           ) : (
             <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-4 sm:gap-x-6 gap-y-14">
@@ -251,6 +252,14 @@ export function Listing({
           )}
         </section>
       </div>
+      <section className="mt-24 border border-line bg-sand px-8 py-12 md:px-14 md:py-14 flex flex-wrap items-center justify-between gap-8">
+        <div className="max-w-[620px]">
+          <p className="eyebrow text-bronze mb-4">Product enquiry</p>
+          <p className="font-display text-[34px] md:text-[42px] leading-[1.1]">Can&apos;t find what you&apos;re looking for?</p>
+          <p className="text-muted mt-3 leading-relaxed">Many pieces not listed here can be ordered from our brands&apos; full ranges. Tell us the piece and we&apos;ll come back with price and availability.</p>
+        </div>
+        <Link href={`/enquiry${f.q ? `?q=${encodeURIComponent(f.q)}` : ""}`} className="btn">Send an enquiry</Link>
+      </section>
     </div>
     </>
   );

@@ -5,10 +5,10 @@
  */
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import type { Order, Product, Settings, StockMap } from "../types.ts";
+import type { Enquiry, Order, Product, Settings, StockMap } from "../types.ts";
 import type { Repo } from "./repo.ts";
 
-type State = { products: Product[]; stock: StockMap; settings: Settings; orders: Order[] };
+type State = { products: Product[]; stock: StockMap; settings: Settings; orders: Order[]; enquiries?: Enquiry[] };
 
 const DATA = path.join(process.cwd(), "data");
 const SAVE = path.join(process.cwd(), ".data", "store.json");
@@ -25,6 +25,7 @@ async function load(): Promise<State> {
       stock: await read<StockMap>("stock.json"),
       settings: await read<Settings>("settings.json"),
       orders: [],
+      enquiries: [],
     };
   }
 }
@@ -83,5 +84,22 @@ export const jsonRepo: Repo = {
     Object.assign(o, patch);
     await persist(s);
     return clone(o);
+  },
+  async listEnquiries() {
+    const s = await get();
+    return clone(s.enquiries ?? []).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  },
+  async createEnquiry(enquiry) {
+    const s = await get();
+    (s.enquiries ??= []).push(clone(enquiry));
+    await persist(s);
+  },
+  async updateEnquiry(id, patch) {
+    const s = await get();
+    const e = (s.enquiries ?? []).find((x) => x.id === id);
+    if (!e) return null;
+    Object.assign(e, patch);
+    await persist(s);
+    return clone(e);
   },
 };

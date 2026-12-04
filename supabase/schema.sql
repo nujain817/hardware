@@ -25,6 +25,15 @@ create table if not exists orders (
 create index if not exists orders_customer_email on orders (customer_email);
 create index if not exists orders_status on orders (status);
 
+create table if not exists enquiries (
+  id uuid primary key,
+  created_at timestamptz not null default now(),
+  status text not null,          -- new, contacted, closed
+  data jsonb not null            -- see lib/types.ts Enquiry
+);
+create index if not exists enquiries_status on enquiries (status);
+
 alter table products enable row level security;
 alter table settings enable row level security;
 alter table orders enable row level security;
+alter table enquiries enable row level security;

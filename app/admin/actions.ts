@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { randomUUID } from "node:crypto";
 import { requireAdmin } from "@/lib/admin-guard";
 import { repo, ORDER_STATUSES } from "@/lib/data/exports";
-import type { DiscountRule, OrderStatus } from "@/lib/types";
+import type { DiscountRule, EnquiryStatus, OrderStatus } from "@/lib/types";
+import { ENQUIRY_STATUSES } from "@/lib/services/enquiry";
 
 const num = (v: FormDataEntryValue | null) => {
   const n = Number(v);
@@ -88,4 +89,12 @@ export async function saveCategories(form: FormData) {
   s.menuOrder = [...s.menuOrder.filter((m) => menus.includes(m)), ...menus.filter((m) => !s.menuOrder.includes(m))];
   await repo.saveSettings(s);
   revalidatePath("/", "layout");
+}
+
+export async function updateEnquiry(form: FormData) {
+  await requireAdmin();
+  const status = String(form.get("status"));
+  if (!(ENQUIRY_STATUSES as readonly string[]).includes(status)) return;
+  await repo.updateEnquiry(String(form.get("id")), { status: status as EnquiryStatus, note: String(form.get("note") ?? "").slice(0, 1000) });
+  revalidatePath("/admin/enquiries");
 }

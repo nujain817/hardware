@@ -95,3 +95,25 @@ export type Order = {
   deliveryTotal: number;
   total: number;
 };
+
+export type EnquiryStatus = "new" | "contacted" | "closed";
+
+/** A customer asking for a product they couldn't find on the site. */
+export type Enquiry = {
+  id: string;
+  number: string;
+  createdAt: string;
+  status: EnquiryStatus;
+  name: string;
+  phone: string;
+  email: string;
+  city: string;
+  lookingFor: string;
+  brand: string;
+  quantity: string;
+  details: string;
+  /** Product code or search text the customer came from, if any. */
+  source: string;
+  /** Owner's private note. */
+  note: string;
+};
