@@ -51,8 +51,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <CartLink />
               </nav>
             </header>
-            <nav aria-label="Categories" className="border-t border-line">
-              <ul className="mx-auto max-w-[1360px] px-4 sm:px-8 py-3.5 flex xl:justify-center gap-x-8 gap-y-2 overflow-x-auto eyebrow !text-[11px] whitespace-nowrap [scrollbar-width:none]">
+            <nav aria-label="Categories" className="border-t border-line overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {/* Phones/tablets: one row that scrolls from the first item. Desktop: centred, wraps rather than clipping. */}
+              <ul className="w-max min-w-full lg:w-auto lg:max-w-[1360px] mx-auto px-4 sm:px-8 py-3.5 flex justify-start lg:flex-wrap lg:justify-center gap-x-6 lg:gap-x-5 xl:gap-x-7 2xl:gap-x-9 gap-y-2.5 eyebrow !text-[11px] lg:!text-[10px] xl:!text-[11px] !tracking-[0.14em] lg:!tracking-[0.1em] xl:!tracking-[0.13em] 2xl:!tracking-[0.2em] whitespace-nowrap">
                 {menus.map((m) => (
                   <li key={m.name}>
                     <Link href={`/c/${slugify(m.name)}`} className="link-line">{m.name}</Link>
