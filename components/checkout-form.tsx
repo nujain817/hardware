@@ -25,12 +25,12 @@ function loadRazorpay(): Promise<void> {
 
 const STATES = ["Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chhattisgarh","Goa","Gujarat","Haryana","Himachal Pradesh","Jharkhand","Karnataka","Kerala","Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland","Odisha","Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura","Uttar Pradesh","Uttarakhand","West Bengal","Andaman and Nicobar Islands","Chandigarh","Dadra and Nagar Haveli and Daman and Diu","Delhi","Jammu and Kashmir","Ladakh","Lakshadweep","Puducherry"];
 
-export function CheckoutForm({ name, testPayments }: { name: string; testPayments: boolean }) {
+export function CheckoutForm({ name, testPayments, onlinePayments }: { name: string; testPayments: boolean; onlinePayments: boolean }) {
   const { lines, ready, clear } = useCart();
   const router = useRouter();
   const [form, setForm] = useState({ name, phone: "", line1: "", line2: "", city: "", state: "", pin: "", gstin: "" });
   const [delivery, setDelivery] = useState<"pickup" | "local" | "courier">("pickup");
-  const [payment, setPayment] = useState<"online" | "cod">("online");
+  const [payment, setPayment] = useState<"online" | "cod">(onlinePayments ? "online" : "cod");
   const [errors, setErrors] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [testOrder, setTestOrder] = useState<string | null>(null);
@@ -156,7 +156,7 @@ export function CheckoutForm({ name, testPayments }: { name: string; testPayment
         <fieldset>
           <legend className="mb-6 flex items-baseline gap-4"><span className="font-display text-3xl text-bronze">03</span><span className="eyebrow">Payment</span></legend>
           <div className="space-y-2">
-            {([["online", "Pay online: UPI, cards, net banking"], ["cod", "Cash on delivery"]] as const).map(([v, label]) => (
+            {([["online", "Pay online: UPI, cards, net banking"], ["cod", "Cash on delivery"]] as const).filter(([v]) => onlinePayments || v === "cod").map(([v, label]) => (
               <label key={v} className={`flex gap-3 items-center border p-4 cursor-pointer ${payment === v ? "border-ink bg-white" : "border-line bg-white/40"} transition-colors`}>
                 <input type="radio" name="payment" checked={payment === v} onChange={() => setPayment(v)} />
                 {label}

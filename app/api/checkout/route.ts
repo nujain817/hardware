@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { getUser } from "@/lib/auth";
-import { repo } from "@/lib/data";
+import { isLive, repo } from "@/lib/data";
 import { loadShop } from "@/lib/shop";
 import { buildOrder, type CheckoutInput } from "@/lib/services/orders";
 import { createRazorpayOrder, razorpayEnabled } from "@/lib/adapters/razorpay";
@@ -26,6 +26,8 @@ export async function POST(req: Request) {
   if ("errors" in built) return NextResponse.json({ errors: built.errors }, { status: 422 });
   const order = built.order;
 
+  if (order.payment === "online" && !razorpayEnabled && isLive)
+    return NextResponse.json({ errors: ["Online payment isn't available yet. Please choose cash on delivery."] }, { status: 422 });
   if (order.payment === "online" && razorpayEnabled) {
     try {
       order.razorpayOrderId = await createRazorpayOrder(order.total, order.number);

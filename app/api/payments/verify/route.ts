@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getUser } from "@/lib/auth";
-import { repo } from "@/lib/data";
+import { isLive, repo } from "@/lib/data";
 import { razorpayEnabled, verifyRazorpaySignature } from "@/lib/adapters/razorpay";
 import { sendOrderEmails } from "@/lib/adapters/email";
 
@@ -20,7 +20,7 @@ export async function POST(req: Request) {
       b.razorpay_order_id === order.razorpayOrderId &&
       verifyRazorpaySignature(order.razorpayOrderId ?? "", b.razorpay_payment_id ?? "", b.razorpay_signature ?? "");
     if (!valid) return NextResponse.json({ error: "We couldn't confirm the payment." }, { status: 400 });
-  } else if (!b.test) {
+  } else if (isLive || !b.test) {
     return NextResponse.json({ error: "Payment details missing." }, { status: 400 });
   }
   const updated = await repo.updateOrder(order.id, { paid: true, status: "placed" });

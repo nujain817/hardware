@@ -1,7 +1,8 @@
 /**
  * Live store helpers.
  *   npm run db:check   checks your .env.local keys and the database tables
- *   npm run db:seed    loads settings, products and stock from data/*.json (from the Products Excel)
+ *   npm run db:seed    saves the store settings (menu, categories, delivery). No products:
+ *                      those come only from your Excel upload in Admin.
  * Reads .env.local (then .env) from the project folder.
  */
 import { readFileSync, existsSync } from "node:fs";
@@ -51,7 +52,7 @@ async function check() {
     try {
       const n = await count(t);
       ok(`table ${t} (${n} rows)`);
-      if (t === "products" && n === 0) bad("No products yet", "Run: npm run db:seed   (or upload the Excel in Admin → Daily Excel upload)");
+      if (t === "products" && n === 0) bad("No products yet", "Upload your Products Excel in Admin → Daily Excel upload");
       if (t === "settings" && n === 0) bad("No settings row yet", "Run: npm run db:seed");
     } catch (e) {
       bad(`table ${t}: ${e.message}`, /does not exist|schema cache/i.test(e.message) ? "Run supabase/schema.sql in Supabase → SQL Editor" : /Invalid API key|JWT|401/i.test(e.message) ? "Check SUPABASE_SECRET_KEY" : "");
@@ -64,8 +65,6 @@ async function seed() {
   if (!keys()) return;
   const read = (f) => JSON.parse(readFileSync(path.join(root, "data", f), "utf8"));
   const settings = read("settings.json");
-  const products = read("products.json");
-  const stock = read("stock.json");
   const { data: existing, error: e1 } = await db().from("settings").select("id").eq("id", 1);
   if (e1) return bad(`settings: ${e1.message}`, "Run supabase/schema.sql in Supabase → SQL Editor first");
   if (existing.length) ok("Settings already saved (kept as they are)");
@@ -73,13 +72,7 @@ async function seed() {
     const { error } = await db().from("settings").insert({ id: 1, data: settings });
     error ? bad(`settings: ${error.message}`) : ok("Default settings saved");
   }
-  const rows = products.map((p) => ({ code: p.code, data: p, excel_stock: stock[p.code] ?? 0 }));
-  for (let i = 0; i < rows.length; i += 500) {
-    const { error } = await db().from("products").upsert(rows.slice(i, i + 500), { onConflict: "code" });
-    if (error) return bad(`products: ${error.message}`);
-  }
-  ok(`${rows.length} products and their stock loaded`);
-  console.log("\nDone. From now on, upload the morning Excel in Admin → Daily Excel upload.\n");
+  console.log("\nDone. Now sign in and upload your Products Excel in Admin → Daily Excel upload.\n");
 }
 
 const cmd = process.argv[2];
