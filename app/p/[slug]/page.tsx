@@ -1,8 +1,12 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
-import { loadShop } from "@/lib/shop";
-import { displayName, FINISH_SWATCH, prettySub, slugify } from "@/lib/services/catalog";
+import { findBySlug, loadShop } from "@/lib/shop";
+import { displayName, FINISH_SWATCH, isRealBrand, prettySub, slugify } from "@/lib/services/catalog";
+import { absolute, breadcrumbJsonLd, finishWords, pageMeta, productImageUrl, productTitle, productTitleWithFinish } from "@/lib/seo";
+import { JsonLd } from "@/components/json-ld";
+import { STORE } from "@/lib/store-config";
+import type { Product } from "@/lib/types";
 import { formatINR, priceFor } from "@/lib/services/pricing";
 import { stockLabel } from "@/lib/services/stock";
 import { ProductImage } from "@/components/product-image";
@@ -29,14 +33,55 @@ type Props = { params: Promise<{ slug: string }> };
 
 async function find(slug: string) {
   const shop = await loadShop();
-  const product = shop.products.find((p) => p.slug === slug);
+  const { product, moved } = findBySlug(shop, slug);
+  // Old long product URLs move permanently to the short ones.
+  if (moved) permanentRedirect(`/p/${moved}`);
   return { shop, product };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { product } = await find((await params).slug);
-  if (!product) return {};
-  return { title: `${displayName(product.name)} (${product.finish})`, description: `${product.brand} ${product.name}, ${product.finish}. MRP ${formatINR(product.mrp)} incl. GST.` };
+  const { shop, product: p } = await find((await params).slug);
+  if (!p) return { title: "Product not found", robots: { index: false } };
+  const price = priceFor(p, shop.settings.discounts);
+  const inStock = (shop.stock[p.code] ?? 0) > 0;
+  const name = productTitleWithFinish(p);
+  const priceText = price.percentOff > 0 ? `${formatINR(price.price)} (${price.percentOff}% off MRP ${formatINR(price.mrp)})` : `MRP ${formatINR(price.mrp)}`;
+  return pageMeta({
+    title: `${name} (${p.code})`,
+    description: `Buy ${name}, code ${p.code}, online in India. ${priceText} incl. GST. ${inStock ? "In stock. " : ""}Genuine${isRealBrand(p.brand) ? ` ${p.brand}` : ""}, GST invoice, cash on delivery or store pickup.`,
+    path: `/p/${p.slug}`,
+    image: productImageUrl(p),
+    imageAlt: name,
+  });
+}
+
+/** What Google reads for the product: name, brand, code, picture, price in rupees and stock. */
+function productJsonLd(p: Product, price: { price: number }, left: number, description: string) {
+  const url = absolute(`/p/${p.slug}`);
+  return {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "@id": `${url}#product`,
+    name: productTitleWithFinish(p),
+    description,
+    sku: p.code,
+    mpn: p.code,
+    url,
+    image: [productImageUrl(p)],
+    brand: isRealBrand(p.brand) ? { "@type": "Brand", name: p.brand } : undefined,
+    color: finishWords(p) || undefined,
+    category: `${p.menu} > ${prettySub(p.subCategory)}`,
+    inProductGroupWithID: p.group,
+    offers: {
+      "@type": "Offer",
+      url,
+      priceCurrency: "INR",
+      price: price.price.toFixed(2),
+      availability: left > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      itemCondition: "https://schema.org/NewCondition",
+      seller: { "@type": "Organization", "@id": `${absolute("/")}#store`, name: STORE.name },
+    },
+  };
 }
 
 const TONE = { ok: "text-ok", low: "text-bronze", out: "text-sale" } as const;
@@ -58,8 +103,21 @@ export default async function ProductPage({ params }: Props) {
     ? shop.groups.filter((g) => g.id !== group.id && g.lead.brand === p.brand && g.lead.series === p.series).slice(0, 4)
     : [];
 
+  const description = `${productTitleWithFinish(p)}. ${prettySub(p.subCategory)} from the ${p.category.toLowerCase()} range${p.series && p.series !== p.brand ? `, ${p.series.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase())} collection` : ""}. Product code ${p.code}.`;
+
   return (
     <>
+    <JsonLd
+      data={[
+        productJsonLd(p, price, left, description),
+        breadcrumbJsonLd([
+          ["Home", "/"],
+          [p.menu, `/c/${slugify(p.menu)}`],
+          [prettySub(p.subCategory), `/c/${slugify(p.menu)}?sub=${encodeURIComponent(p.subCategory)}`],
+          [productTitle(p), `/p/${p.slug}`],
+        ]),
+      ]}
+    />
     <div className="mx-auto max-w-[1360px] px-4 sm:px-8 pt-8">
       <nav aria-label="Breadcrumb" className="eyebrow !text-[10px] text-muted mb-8 flex gap-2 flex-wrap [&>a]:link-line">
         <Link href="/">Home</Link> / <Link href={`/c/${slugify(p.menu)}`}>{p.menu}</Link> /{" "}
@@ -143,9 +201,10 @@ export default async function ProductPage({ params }: Props) {
             </div>
           )}
 
+          <p className="text-sm text-muted leading-relaxed mt-2">{description}</p>
           <p className="eyebrow mt-4">Specifications</p>
           <dl className="grid grid-cols-[140px_1fr] text-sm -mt-1 [&>dt]:py-3 [&>dd]:py-3 [&>dt]:border-b [&>dd]:border-b [&>*]:border-line">
-            <dt className="text-muted">Brand</dt><dd>{p.brand}</dd>
+            <dt className="text-muted">Brand</dt><dd>{isRealBrand(p.brand) ? <Link href={`/brand/${slugify(p.brand)}`} className="underline underline-offset-4 decoration-line hover:decoration-ink">{p.brand}</Link> : p.brand}</dd>
             {p.series && (<><dt className="text-muted">Series</dt><dd className="capitalize">{p.series.toLowerCase()}</dd></>)}
             <dt className="text-muted">Category</dt><dd>{p.category} · {prettySub(p.subCategory)}</dd>
             <dt className="text-muted">Finish</dt><dd>{p.finish}{p.finishCode ? ` (${p.finishCode})` : ""}</dd>

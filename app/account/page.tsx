@@ -6,7 +6,7 @@ import { formatINR } from "@/lib/services/pricing";
 import { STATUS_LABEL } from "@/lib/order-status";
 import { signOut } from "../login/actions";
 
-export const metadata = { title: "Your account" };
+export const metadata = { title: "Your account", robots: { index: false } };
 
 export default async function AccountPage({ searchParams }: { searchParams: Promise<{ password?: string }> }) {
   const { password } = await searchParams;

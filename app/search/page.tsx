@@ -1,7 +1,8 @@
 import { loadShop } from "@/lib/shop";
 import { Listing, type SearchParams } from "@/components/listing";
 
-export const metadata = { title: "Search" };
+// Search results are endless copies of other pages, so Google follows their links but doesn't list them.
+export const metadata = { title: "Search", robots: { index: false, follow: true } };
 
 export default async function SearchPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const [sp, shop] = await Promise.all([searchParams, loadShop()]);

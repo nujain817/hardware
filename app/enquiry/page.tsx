@@ -1,10 +1,15 @@
 import Link from "next/link";
+import { pageMeta } from "@/lib/seo";
 import { EnquiryForm } from "@/components/enquiry-form";
 import { Stone } from "@/components/stone";
 import { STORE } from "@/lib/store-config";
 import { isLive } from "@/lib/data";
 
-export const metadata = { title: "Product enquiry", description: "Can't find the piece you want? Tell us and we'll source it from our brands." };
+export const metadata = pageMeta({
+  title: "Product enquiry: can't find a fitting?",
+  description: "Can't find the bath or kitchen fitting you want? Tell us the piece and we'll source it from Kohler, Brizo, Delta, Duravit and our other brands, with price and availability.",
+  path: "/enquiry",
+});
 
 type Props = { searchParams: Promise<{ q?: string; product?: string }> };
 

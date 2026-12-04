@@ -8,7 +8,31 @@ export const STORE = {
   whatsapp: (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "919818352027").replace(/\D/g, ""),
   email: "[Email]",
   gstin: "[GSTIN]",
+  /**
+   * Showroom details for Google (search results, Maps). Anything left in [square brackets]
+   * is treated as "not filled in yet" and left out of the data Google reads.
+   */
+  showroom: {
+    street: "[Street address]",
+    city: "[City]",
+    state: "[State]",
+    pin: "[PIN code]",
+    /** Map pin, from Google Maps (right-click the showroom, copy the two numbers). */
+    lat: null as number | null,
+    lng: null as number | null,
+    /** Opening hours, e.g. ["Mo-Sa 10:30-19:30"]. */
+    hours: [] as string[],
+  },
+  /** Instagram, Facebook, YouTube page links, once they exist. */
+  socialLinks: [] as string[],
+  /** The code Google Search Console gives for the "HTML tag" check. NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION overrides it. */
+  googleSiteVerification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || "",
 };
+
+/** True for a value still waiting for the owner, like "[City]". */
+export function isPlaceholder(v: string | null | undefined): boolean {
+  return !v || /^\[.*\]$/.test(v.trim());
+}
 
 /** Click-to-chat link that opens WhatsApp with the message typed in, ready to send. Free; no API needed. */
 export function whatsappLink(text: string, number = STORE.whatsapp): string {

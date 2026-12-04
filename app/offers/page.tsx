@@ -1,7 +1,12 @@
 import { loadShop } from "@/lib/shop";
 import { Listing, discounted, type SearchParams } from "@/components/listing";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata = { title: "Offers" };
+export const metadata = pageMeta({
+  title: "Offers on Bath & Kitchen Fittings",
+  description: "Limited-time discounts off MRP on showers, basin mixers, sanitaryware and kitchen fittings from Kohler, Brizo, Delta and more. GST invoice, cash on delivery.",
+  path: "/offers",
+});
 
 export default async function OffersPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const [sp, shop] = await Promise.all([searchParams, loadShop()]);

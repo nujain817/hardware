@@ -1,5 +1,6 @@
 import type { Product } from "@/lib/types";
 import { hasPhoto } from "@/lib/photos";
+import { productTitleWithFinish } from "@/lib/seo";
 import { ProductArt } from "./product-art";
 
 /**
@@ -11,7 +12,7 @@ export function ProductImage({ product, className = "", tone }: { product: Produ
     return (
       <div className={`w-full overflow-hidden bg-stone ${className}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`/products/${encodeURIComponent(product.code)}.jpg`} alt={product.name} className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]" loading="lazy" />
+        <img src={`/products/${encodeURIComponent(product.code)}.jpg`} alt={productTitleWithFinish(product)} width={800} height={800} className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]" loading="lazy" />
       </div>
     );
   }

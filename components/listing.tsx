@@ -6,7 +6,7 @@ import { ProductCard } from "./product-card";
 import { ProductImage } from "./product-image";
 import { Stone } from "./stone";
 
-const MENU_INTRO: Record<string, string> = {
+export const MENU_INTRO: Record<string, string> = {
   Showers: "Rain heads, hand showers and thermostatic valves, made to turn a daily ritual into a quiet luxury.",
   "Basin Faucets": "Single-lever, two-handle and wall-mounted basin mixers in metals chosen to last a lifetime.",
   Sanitaryware: "Wall-hung and floor-standing WCs, basins and seats in fine ceramic from Duravit, Kohler and more.",
