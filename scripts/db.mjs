@@ -33,16 +33,33 @@ function keys() {
   secret ? ok("SUPABASE_SECRET_KEY") : bad("SUPABASE_SECRET_KEY is missing", "Supabase → Project Settings → API Keys → Secret keys → reveal and copy");
   if (secret && pub && secret === pub) bad("The secret key and publishable key are the same", "Copy the Secret key (starts sb_secret_) into SUPABASE_SECRET_KEY");
   if (pub?.startsWith("sb_secret_")) bad("A secret key is in the publishable slot", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY must start with sb_publishable_");
+  if (url && !/^https:\/\/[a-z0-9]+\.supabase\.co\/?$/.test(url)) bad(`NEXT_PUBLIC_SUPABASE_URL looks wrong: ${url}`, "It should be just https://<project-id>.supabase.co (from Supabase → Connect), with nothing after .co");
+  if (secret && !/^(sb_secret_|eyJ)/.test(secret)) bad("SUPABASE_SECRET_KEY doesn't look like a secret key", "It should start with sb_secret_");
+  if (pub && !/^(sb_publishable_|eyJ)/.test(pub)) bad("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY doesn't look like a publishable key", "It should start with sb_publishable_");
   (env.ADMIN_EMAILS || env.OWNER_EMAIL) ? ok(`Admins: ${env.ADMIN_EMAILS || env.OWNER_EMAIL}`) : bad("ADMIN_EMAILS is empty, so nobody can open the admin", "Add ADMIN_EMAILS=your Google email");
   return Boolean(url && secret);
 }
 
 const db = () => createClient(url, secret, { auth: { persistSession: false } });
 
+// A normal GET (not HEAD), so Supabase sends back the real error text.
 async function count(table) {
-  const { count: n, error } = await db().from(table).select("*", { count: "exact", head: true });
-  if (error) throw new Error(error.message);
+  const { count: n, error, status } = await db().from(table).select("*", { count: "exact" }).limit(1);
+  if (error) {
+    const detail = [...new Set([error.message, error.details, error.hint, error.code].filter(Boolean).map((x) => String(x).split("\n")[0]))].join(" | ");
+    throw new Error(`${detail || "no details"} (HTTP ${status})`);
+  }
   return n ?? 0;
+}
+
+const GRANT_FIX = "In Supabase → SQL Editor run: grant usage on schema public to service_role; grant select, insert, update, delete on products, settings, orders, enquiries to service_role;";
+
+function fixFor(msg) {
+  if (/permission denied|42501/i.test(msg)) return GRANT_FIX;
+  if (/does not exist|schema cache|PGRST205|42P01|HTTP 404/i.test(msg)) return "The tables aren't in this Supabase project. Check the URL in .env.local is the same project where you ran supabase/schema.sql, then run it again in SQL Editor";
+  if (/Invalid API key|JWT|HTTP 401|HTTP 403|unregistered/i.test(msg)) return "Supabase rejected the key. Copy SUPABASE_SECRET_KEY again from Project Settings → API Keys → Secret keys (starts sb_secret_)";
+  if (/fetch failed|ENOTFOUND|EAI_AGAIN|ECONN|certificate/i.test(msg)) return "Couldn't reach Supabase. Check NEXT_PUBLIC_SUPABASE_URL and your internet connection";
+  return "";
 }
 
 async function check() {
@@ -55,7 +72,8 @@ async function check() {
       if (t === "products" && n === 0) bad("No products yet", "Upload your Products Excel in Admin → Daily Excel upload");
       if (t === "settings" && n === 0) bad("No settings row yet", "Run: npm run db:seed");
     } catch (e) {
-      bad(`table ${t}: ${e.message}`, /does not exist|schema cache/i.test(e.message) ? "Run supabase/schema.sql in Supabase → SQL Editor" : /Invalid API key|JWT|401/i.test(e.message) ? "Check SUPABASE_SECRET_KEY" : "");
+      const msg = [e.message, e.cause?.code, e.cause?.message].filter(Boolean).join(" ");
+      bad(`table ${t}: ${msg}`, fixFor(msg));
     }
   }
   console.log(process.exitCode ? "\nFix the ✗ items above, then run npm run db:check again.\n" : "\nAll good. Run npm run dev and sign in with Google.\n");
@@ -66,7 +84,7 @@ async function seed() {
   const read = (f) => JSON.parse(readFileSync(path.join(root, "data", f), "utf8"));
   const settings = read("settings.json");
   const { data: existing, error: e1 } = await db().from("settings").select("id").eq("id", 1);
-  if (e1) return bad(`settings: ${e1.message}`, "Run supabase/schema.sql in Supabase → SQL Editor first");
+  if (e1) return bad(`settings: ${e1.message}`, /permission denied|42501/i.test(e1.message) ? GRANT_FIX : "Run supabase/schema.sql in Supabase → SQL Editor first");
   if (existing.length) ok("Settings already saved (kept as they are)");
   else {
     const { error } = await db().from("settings").insert({ id: 1, data: settings });

@@ -37,3 +37,8 @@ alter table products enable row level security;
 alter table settings enable row level security;
 alter table orders enable row level security;
 alter table enquiries enable row level security;
+
+-- Newer Supabase projects don't give the server's secret key access to new tables
+-- automatically, so grant it here. Browsers (anon, authenticated) get nothing.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on products, settings, orders, enquiries to service_role;
