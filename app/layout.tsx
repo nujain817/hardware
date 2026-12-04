@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import "@fontsource/cormorant-garamond/400.css";
 import "@fontsource/cormorant-garamond/400-italic.css";
@@ -16,17 +16,26 @@ import { loadShop } from "@/lib/shop";
 import { getUser } from "@/lib/auth";
 import { isLive } from "@/lib/data";
 import { STORE } from "@/lib/store-config";
+import { SITE_URL } from "@/lib/seo";
 import { slugify } from "@/lib/services/catalog";
 
 export const metadata: Metadata = {
-  title: { default: `${STORE.name} · ${STORE.tagline}`, template: `%s · ${STORE.name}` },
+  metadataBase: new URL(SITE_URL),
+  title: { default: `${STORE.name} · ${STORE.tagline}`, template: `%s | ${STORE.name}` },
   description: "Showers, basins, sanitaryware and kitchen fittings from Kohler, Brizo, Delta, Duravit and more. MRP incl. GST, cash on delivery available.",
+  applicationName: STORE.name,
+  openGraph: { siteName: STORE.name, locale: "en_IN", type: "website", images: [{ url: "/og/store", width: 1200, height: 630 }] },
+  twitter: { card: "summary_large_image" },
+  verification: STORE.googleSiteVerification ? { google: STORE.googleSiteVerification } : undefined,
+  formatDetection: { telephone: false },
 };
+
+export const viewport: Viewport = { themeColor: "#2b2724" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const [{ menus }, user] = await Promise.all([loadShop(), getUser()]);
   return (
-    <html lang="en">
+    <html lang="en-IN">
       <body className="min-h-screen flex flex-col">
         {isLive && <AuthHashForward />}
         <CartProvider>
@@ -105,6 +114,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <Link href="/info/terms" className="block hover:text-gold">Terms of use</Link>
               </div>
             </div>
+            <nav aria-label="Brands" className="mx-auto max-w-[1360px] px-4 sm:px-8 pb-10 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+              <span className="eyebrow text-cream !text-[11px]">Brands</span>
+              {["Kohler", "Brizo", "Delta", "Duravit", "Roca", "Acquaviva", "Schell"].map((b) => (
+                <Link key={b} href={`/brand/${slugify(b)}`} className="hover:text-gold">{b}</Link>
+              ))}
+            </nav>
             <div className="border-t border-[#3f3832]">
               <div className="mx-auto max-w-[1360px] px-4 sm:px-8 py-6 flex flex-wrap justify-between gap-3 text-xs text-[#9b9184]">
                 <span>© {new Date().getFullYear()} {STORE.name}. All prices are MRP, inclusive of GST.</span>

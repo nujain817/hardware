@@ -4,6 +4,18 @@ import { FINISH_SWATCH, slugify } from "@/lib/services/catalog";
 import { ProductCard } from "@/components/product-card";
 import { ProductImage } from "@/components/product-image";
 import { HeroArt } from "@/components/hero-art";
+import { JsonLd } from "@/components/json-ld";
+import { pageMeta, storeJsonLd, websiteJsonLd } from "@/lib/seo";
+import { STORE, isPlaceholder } from "@/lib/store-config";
+
+const city = isPlaceholder(STORE.showroom.city) ? "" : STORE.showroom.city;
+
+export const metadata = pageMeta({
+  title: `Luxury Bath & Kitchen Fittings Online in India${city ? `, ${city}` : ""} | ${STORE.name}`,
+  absoluteTitle: true,
+  description: `Shop genuine Kohler, Brizo, Delta and Duravit showers, basin mixers, WCs and kitchen faucets in gold, black, chrome and more. MRP incl. GST, GST invoice, cash on delivery${city ? ` and a showroom in ${city}` : " and store pickup"}.`,
+  path: "/",
+});
 
 const FEATURED_FINISHES = ["Gold", "Bronze", "Rose Gold", "Black", "Nickel", "Chrome"];
 const COLLECTIONS = [
@@ -35,6 +47,7 @@ export default async function Home() {
 
   return (
     <>
+      <JsonLd data={[storeJsonLd(), websiteJsonLd()]} />
       <section className="relative bg-[#2a2420] text-cream min-h-[600px] md:min-h-[720px] flex items-end overflow-hidden">
         <HeroArt />
         <div className="relative mx-auto w-full max-w-[1360px] px-4 sm:px-8 pb-16 md:pb-24">
@@ -63,7 +76,7 @@ export default async function Home() {
         <div className="mx-auto max-w-[1360px] px-4 sm:px-8 py-8 flex flex-wrap items-center justify-center gap-x-12 gap-y-3">
           <span className="eyebrow !text-[10px] text-muted w-full text-center md:w-auto">Authorised for</span>
           {HOUSES.map((b) => (
-            <Link key={b} href={`/search?brand=${encodeURIComponent(b)}`} className="font-display text-2xl md:text-[28px] tracking-[0.18em] uppercase text-[#8a7d6d] hover:text-ink transition-colors">
+            <Link key={b} href={`/brand/${slugify(b)}`} className="font-display text-2xl md:text-[28px] tracking-[0.18em] uppercase text-[#8a7d6d] hover:text-ink transition-colors">
               {b}
             </Link>
           ))}

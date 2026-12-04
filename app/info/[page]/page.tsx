@@ -1,5 +1,7 @@
 import { notFound } from "next/navigation";
 import { STORE } from "@/lib/store-config";
+import { pageMeta, storeJsonLd } from "@/lib/seo";
+import { JsonLd } from "@/components/json-ld";
 
 /** Policy and info pages. Wording is a starting draft for the owner to review. */
 const PAGES: Record<string, { title: string; body: string[] }> = {
@@ -15,11 +17,20 @@ export function generateStaticParams() {
   return Object.keys(PAGES).map((page) => ({ page }));
 }
 
+export async function generateMetadata({ params }: { params: Promise<{ page: string }> }) {
+  const { page } = await params;
+  const p = PAGES[page];
+  if (!p) return { title: "Not found", robots: { index: false } };
+  return pageMeta({ title: p.title, description: p.body.filter((t) => !t.startsWith("[")).join(" ").replace(/\[[^\]]*\]/g, "").trim() || p.title, path: `/info/${page}` });
+}
+
 export default async function InfoPage({ params }: { params: Promise<{ page: string }> }) {
-  const p = PAGES[(await params).page];
+  const { page } = await params;
+  const p = PAGES[page];
   if (!p) notFound();
   return (
     <div className="mx-auto max-w-[720px] px-4 sm:px-8 pt-14">
+      {(page === "contact" || page === "about") && <JsonLd data={storeJsonLd()} />}
       <h1 className="font-display text-[48px] md:text-[64px] leading-none mb-10">{p.title}</h1>
       {p.body.map((t) => <p key={t} className="mb-5 leading-relaxed">{t}</p>)}
     </div>

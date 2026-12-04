@@ -4,7 +4,7 @@ import { getUser } from "@/lib/auth";
 import { isLive } from "@/lib/data";
 import { forgotPassword, signIn, signInPreview, signUp } from "./actions";
 
-export const metadata = { title: "Sign in" };
+export const metadata = { title: "Sign in", robots: { index: false } };
 
 type Mode = "signin" | "signup" | "forgot";
 type Props = { searchParams: Promise<{ next?: string; error?: string; info?: string; mode?: string; email?: string; name?: string }> };

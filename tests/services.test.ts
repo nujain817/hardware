@@ -90,3 +90,15 @@ test("enquiry validation", () => {
   assert.equal(validateEnquiry({ name: "Asha", phone: "+919876543210", lookingFor: "Basin", email: "nope" }).ok, false);
   assert.match(enquiryNumber(new Date("2026-12-04T10:00:00Z"), "7f3a1234-0000"), /^EQ261204-7F3A$/);
 });
+
+test("product URLs are short, readable and unique", async () => {
+  const { productSlug, withSlugs } = await import("../lib/services/catalog.ts");
+  assert.equal(productSlug({ brand: "Delta", name: '3" Ceiling Mount Showerarm with Round Flange', code: "U4996" }), "delta-3-ceiling-mount-showerarm-with-round-flange-u4996");
+  assert.equal(productSlug({ brand: "Kohler", name: "Kohler Rainduet", code: "K-1" }), "kohler-rainduet-k-1");
+  assert.equal(productSlug({ brand: "General", name: "GL08", code: "GL08" }), "gl08");
+  const long = productSlug({ brand: "Acquaviva", name: "Outdoor spa seating capacity 3 seat and 2 lounge total jet 73 total pumps 4 air regulator 2", code: "SSA-862" });
+  assert.ok(long.length <= 80 && long.endsWith("-ssa-862") && !/-$/.test(long.replace("-ssa-862", "")), long);
+  const { products, legacy } = withSlugs([P({ code: "A-1", name: "Tap", slug: "tap-a-1" }), P({ code: "a-1", name: "Tap", slug: "tap-a-1" })]);
+  assert.deepEqual(products.map((p) => p.slug), ["kohler-tap-a-1", "kohler-tap-a-1-2"]);
+  assert.equal(legacy.get("tap-a-1"), "kohler-tap-a-1");
+});

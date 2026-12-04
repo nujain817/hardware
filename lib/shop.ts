@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { repo } from "./data/index.ts";
-import { groupProducts, visibleProducts, type ProductGroup } from "./services/catalog.ts";
+import { groupProducts, visibleProducts, withSlugs, type ProductGroup } from "./services/catalog.ts";
 import { priceFor } from "./services/pricing.ts";
 import { availableStock } from "./services/stock.ts";
 import type { Product, Settings, StockMap } from "./types.ts";
@@ -14,16 +14,19 @@ export type Shop = {
   groupById: Map<string, ProductGroup>;
   stock: StockMap;
   priceOf: (p: Product) => number;
+  /** Old product URL → current one, so links shared before the URL change still work. */
+  legacySlugs: Map<string, string>;
   menus: { name: string; count: number }[];
 };
 
 /** Everything a shop page needs, loaded once per request. */
 export const loadShop = cache(async (): Promise<Shop> => {
-  const [{ products: all, stock: excel }, settings, orders] = await Promise.all([
+  const [{ products: raw, stock: excel }, settings, orders] = await Promise.all([
     repo.getCatalog(),
     repo.getSettings(),
     repo.listOpenOrders(),
   ]);
+  const { products: all, legacy: legacySlugs } = withSlugs(raw);
   const stock = availableStock(excel, orders);
   const products = visibleProducts(all, settings);
   const groups = groupProducts(products, stock);
@@ -41,6 +44,15 @@ export const loadShop = cache(async (): Promise<Shop> => {
     groupById: new Map(groups.map((g) => [g.id, g])),
     stock,
     priceOf: (p) => priceFor(p, settings.discounts).price,
+    legacySlugs,
     menus,
   };
 });
+
+/** A product by its URL. Old (long) URLs give the new one to redirect to. */
+export function findBySlug(shop: Shop, slug: string): { product?: Product; moved?: string } {
+  const product = shop.products.find((p) => p.slug === slug);
+  if (product) return { product };
+  const moved = shop.legacySlugs.get(slug);
+  return moved && shop.products.some((p) => p.slug === moved) ? { moved } : {};
+}

@@ -3,7 +3,7 @@ import { getUser } from "@/lib/auth";
 import { isLive } from "@/lib/data";
 import { setNewPassword } from "../login/actions";
 
-export const metadata = { title: "Set a new password" };
+export const metadata = { title: "Set a new password", robots: { index: false } };
 
 const ERRORS: Record<string, string> = {
   short: "Choose a password of at least 8 characters.",

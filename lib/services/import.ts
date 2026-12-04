@@ -3,7 +3,7 @@
  * store has now so the admin can preview a daily upload before applying it.
  */
 import type { Product, StockMap } from "../types.ts";
-import { slugify } from "./catalog.ts";
+import { productSlug, slugify } from "./catalog.ts";
 
 export const MENU: Record<string, string> = {
   Showering: "Showers",
@@ -147,7 +147,7 @@ export function rowsToCatalog(rows: Record<string, unknown>[]): { products: Prod
     const shared = g.length > 1 && new Set(finishes).size === finishes.length;
     for (const p of g) {
       p.group = shared ? slugify(`${p.brand}-${p.name}`) : slugify(`${p.brand}-${p.code}`);
-      p.slug = slugify(`${p.name}-${p.code}`);
+      p.slug = productSlug(p);
     }
   }
   return { products, stock };

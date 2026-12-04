@@ -4,7 +4,7 @@ import { razorpayEnabled } from "@/lib/adapters/razorpay";
 import { isLive } from "@/lib/data";
 import { CheckoutForm } from "@/components/checkout-form";
 
-export const metadata = { title: "Checkout" };
+export const metadata = { title: "Checkout", robots: { index: false } };
 
 export default async function CheckoutPage() {
   const user = await getUser();

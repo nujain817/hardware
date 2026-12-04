@@ -125,6 +125,44 @@ export function slugify(s: string): string {
   return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
+/** Brands that are not real makers, so they stay out of URLs and page titles. */
+const NOT_A_BRAND = new Set(["general", "misc-local", "misc", "local"]);
+
+export function isRealBrand(brand: string): boolean {
+  return !NOT_A_BRAND.has(slugify(brand));
+}
+
+/**
+ * Short, readable product URL: brand, the first words of the name (cut at a word, about 60
+ * characters) and the product code. "kohler-anthem-recessed-mech-th-control-26347in-9-cp".
+ * Some names in the sheet are whole spec sheets, so the cut keeps URLs tidy.
+ */
+export function productSlug(p: Pick<Product, "brand" | "name" | "code">): string {
+  const brand = isRealBrand(p.brand) ? slugify(p.brand) : "";
+  const code = slugify(p.code);
+  let name = slugify(p.name);
+  if (code && name.endsWith(code)) name = name.slice(0, -code.length).replace(/-$/, "");
+  if (brand && (name === brand || name.startsWith(`${brand}-`))) name = name.slice(brand.length + 1);
+  if (name.length > 60) name = name.slice(0, 61).replace(/-[^-]*$/, "");
+  return [brand, name, code].filter(Boolean).join("-");
+}
+
+/** Gives every product its short URL, unique across the catalogue. `legacy` maps old URLs to new ones. */
+export function withSlugs(products: Product[]): { products: Product[]; legacy: Map<string, string> } {
+  const seen = new Map<string, number>();
+  const legacy = new Map<string, string>();
+  const out = products.map((p) => {
+    let slug = productSlug(p);
+    const n = seen.get(slug) ?? 0;
+    seen.set(slug, n + 1);
+    if (n > 0) slug = `${slug}-${n + 1}`;
+    // The first version of the site used name + code; keep those links working.
+    for (const old of [p.slug, slugify(`${p.name}-${p.code}`)]) if (old && old !== slug && !legacy.has(old)) legacy.set(old, slug);
+    return p.slug === slug ? p : { ...p, slug };
+  });
+  return { products: out, legacy };
+}
+
 /** Finish family → swatch colour for the finish picker. */
 export const FINISH_SWATCH: Record<string, string> = {
   Chrome: "linear-gradient(135deg,#8E959B,#E3E6E8 55%,#9AA1A7)",
