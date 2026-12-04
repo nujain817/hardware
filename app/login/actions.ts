@@ -21,13 +21,32 @@ export async function signInWithGoogle(form: FormData) {
     redirect(next);
   }
   const h = await headers();
-  const origin = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}`;
+  const origin = `${h.get("x-forwarded-proto") ?? (h.get("host")?.startsWith("localhost") ? "http" : "https")}://${h.get("host")}`;
   const { data, error } = await (await supabaseAuth()).auth.signInWithOAuth({
     provider: "google",
     options: { redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}` },
   });
   if (error || !data.url) redirect(`/login?next=${encodeURIComponent(next)}&error=google`);
   redirect(data.url);
+}
+
+/** Live store: emails a one-time sign-in link. It lands on /auth/callback like Google does. */
+export async function signInWithEmail(form: FormData) {
+  const next = safeNext(form.get("next"));
+  const email = String(form.get("email") ?? "").trim().toLowerCase();
+  const back = (q: string) => redirect(`/login?next=${encodeURIComponent(next)}&${q}`);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) back("error=email");
+  const h = await headers();
+  const origin = `${h.get("x-forwarded-proto") ?? (h.get("host")?.startsWith("localhost") ? "http" : "https")}://${h.get("host")}`;
+  const { error } = await (await supabaseAuth()).auth.signInWithOtp({
+    email,
+    options: { emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}`, shouldCreateUser: true },
+  });
+  if (error) {
+    console.error("Email sign-in:", error.message);
+    back(/rate|too many|seconds/i.test(error.message) ? "error=rate" : "error=send");
+  }
+  back(`sent=${encodeURIComponent(email)}`);
 }
 
 export async function signOut() {

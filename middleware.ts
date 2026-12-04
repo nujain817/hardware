@@ -6,6 +6,13 @@ import { SUPABASE_PUBLIC_KEY, SUPABASE_SECRET_KEY, SUPABASE_URL } from "./lib/su
 export async function middleware(req: NextRequest) {
   let res = NextResponse.next({ request: req });
   if (!SUPABASE_URL || !SUPABASE_PUBLIC_KEY || !SUPABASE_SECRET_KEY) return res;
+  // If Supabase sent a sign-in link back to the home page (redirect URL not on its allow list), finish it.
+  const code = req.nextUrl.searchParams.get("code");
+  if (code && req.nextUrl.pathname === "/") {
+    const to = req.nextUrl.clone();
+    to.pathname = "/auth/callback";
+    return NextResponse.redirect(to);
+  }
   const supabase = createServerClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY, {
     cookies: {
       getAll: () => req.cookies.getAll(),
