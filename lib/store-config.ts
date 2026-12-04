@@ -4,8 +4,8 @@ export const STORE = {
   tagline: "Premium bath and kitchen fittings",
   address: "[Showroom address]",
   phone: "[Phone]",
-  /** WhatsApp business number, digits with country code (e.g. 919800000000). Set NEXT_PUBLIC_WHATSAPP_NUMBER. */
-  whatsapp: (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "").replace(/\D/g, ""),
+  /** WhatsApp business number, digits with country code (e.g. 919800000000). NEXT_PUBLIC_WHATSAPP_NUMBER overrides it. */
+  whatsapp: (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "919818352027").replace(/\D/g, ""),
   email: "[Email]",
   gstin: "[GSTIN]",
 };
