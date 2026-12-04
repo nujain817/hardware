@@ -9,7 +9,8 @@ type Props = { searchParams: Promise<{ next?: string; error?: string; sent?: str
 
 const ERRORS: Record<string, string> = {
   email: "Enter a valid email address.",
-  google: "Sign-in didn't work. Please try again, or use your email below.",
+  google: "Google sign-in didn't work. Please use your email below instead.",
+  link: "That sign-in link didn't work. It may have expired or already been used. Please ask for a new one below.",
   send: "We couldn't send the email. Please try again in a minute.",
   rate: "Too many sign-in emails just now. Please wait a few minutes and try again.",
 };

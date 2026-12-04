@@ -10,6 +10,7 @@ import "@fontsource/manrope/600.css";
 import "./globals.css";
 import { CartProvider } from "@/components/cart-context";
 import { CartLink } from "@/components/cart-link";
+import { AuthHashForward } from "@/components/auth-hash-forward";
 import { loadShop } from "@/lib/shop";
 import { getUser } from "@/lib/auth";
 import { isLive } from "@/lib/data";
@@ -26,6 +27,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en">
       <body className="min-h-screen flex flex-col">
+        {isLive && <AuthHashForward />}
         <CartProvider>
           {!isLive && (
             <div className="bg-bronze text-cream text-center text-xs py-1.5 px-4">

@@ -3,7 +3,9 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { isLive } from "@/lib/data";
+import { createClient } from "@supabase/supabase-js";
 import { PREVIEW_COOKIE, supabaseAuth } from "@/lib/auth";
+import { SUPABASE_PUBLIC_KEY, SUPABASE_URL } from "@/lib/supabase-env";
 
 /** Only same-site paths, so the login page can't be used to send people elsewhere. */
 function safeNext(v: FormDataEntryValue | null): string {
@@ -30,7 +32,11 @@ export async function signInWithGoogle(form: FormData) {
   redirect(data.url);
 }
 
-/** Live store: emails a one-time sign-in link. It lands on /auth/callback like Google does. */
+/**
+ * Live store: emails a one-time sign-in link. It uses the "implicit" flow so the link works
+ * even when opened in another browser or the mail app (no code-verifier cookie needed).
+ * It lands on /auth/confirm, which reads the session from the link and saves it.
+ */
 export async function signInWithEmail(form: FormData) {
   const next = safeNext(form.get("next"));
   const email = String(form.get("email") ?? "").trim().toLowerCase();
@@ -38,9 +44,10 @@ export async function signInWithEmail(form: FormData) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) back("error=email");
   const h = await headers();
   const origin = `${h.get("x-forwarded-proto") ?? (h.get("host")?.startsWith("localhost") ? "http" : "https")}://${h.get("host")}`;
-  const { error } = await (await supabaseAuth()).auth.signInWithOtp({
+  const mailer = createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY, { auth: { flowType: "implicit", persistSession: false, autoRefreshToken: false } });
+  const { error } = await mailer.auth.signInWithOtp({
     email,
-    options: { emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}`, shouldCreateUser: true },
+    options: { emailRedirectTo: `${origin}/auth/confirm?next=${encodeURIComponent(next)}`, shouldCreateUser: true },
   });
   if (error) {
     console.error("Email sign-in:", error.message);
