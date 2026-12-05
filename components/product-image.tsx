@@ -1,20 +1,17 @@
 import type { Product } from "@/lib/types";
-import { hasPhoto } from "@/lib/photos";
+import { photoUrl } from "@/lib/photos";
 import { productTitleWithFinish } from "@/lib/seo";
 import { ProductArt } from "./product-art";
+import { BrandPhoto } from "./brand-photo";
 
 /**
- * Product photo. Real photos go in public/products/<PRODUCT CODE>.jpg and the
- * code list in lib/photos.ts; until then an illustration in the product's finish shows.
+ * The brand's own product photo (see lib/photos.ts), shown whole on white since
+ * brand photos are cut-outs. Products without one, or whose photo fails to load,
+ * show an illustration in the product's finish instead.
  */
 export function ProductImage({ product, className = "", tone }: { product: Product; className?: string; tone?: "light" | "dark" | "clear" }) {
-  if (hasPhoto(product.code)) {
-    return (
-      <div className={`w-full overflow-hidden bg-stone ${className}`}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`/products/${encodeURIComponent(product.code)}.jpg`} alt={productTitleWithFinish(product)} width={800} height={800} className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]" loading="lazy" />
-      </div>
-    );
-  }
-  return <ProductArt product={product} tone={tone} className={className} />;
+  const art = <ProductArt product={product} tone={tone} className={className} />;
+  const src = photoUrl(product.code);
+  if (!src) return art;
+  return <BrandPhoto src={src} alt={productTitleWithFinish(product)} className={className} fallback={art} />;
 }

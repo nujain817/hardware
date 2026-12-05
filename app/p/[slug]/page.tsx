@@ -10,6 +10,7 @@ import type { Product } from "@/lib/types";
 import { formatINR, priceFor } from "@/lib/services/pricing";
 import { stockLabel } from "@/lib/services/stock";
 import { ProductImage } from "@/components/product-image";
+import { hasPhoto } from "@/lib/photos";
 import { ProductCard } from "@/components/product-card";
 import { BuyBox } from "@/components/buy-box";
 import { PinCheck } from "@/components/pin-check";
@@ -139,7 +140,8 @@ export default async function ProductPage({ params }: Props) {
               ))}
             </div>
           )}
-          <p className="text-[11px] text-muted mt-3">Illustration in the chosen finish. Product photography coming soon.</p>
+          {!hasPhoto(p.code) && <p className="text-[11px] text-muted mt-3">Illustration in the chosen finish. Product photography coming soon.</p>}
+          {hasPhoto(p.code) && <p className="text-[11px] text-muted mt-3">Photo: {p.brand}. Finish shown may vary slightly on screen.</p>}
         </div>
         <div className="flex flex-col gap-5 lg:pt-4">
           <p className="eyebrow text-bronze flex items-center gap-4"><span className="w-10 h-px bg-bronze" aria-hidden="true" />{p.brand}{p.series ? ` · ${p.series.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase())}` : ""}</p>

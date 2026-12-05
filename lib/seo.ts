@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { Product } from "./types.ts";
-import { hasPhoto } from "./photos.ts";
+import { photoUrl } from "./photos.ts";
 import { STORE, isPlaceholder } from "./store-config.ts";
 import { displayName, isRealBrand } from "./services/catalog.ts";
 
@@ -43,7 +43,8 @@ export function productTitleWithFinish(p: Pick<Product, "brand" | "name" | "fini
 
 /** Picture for search results and sharing: the real photo once it exists, otherwise the generated card. */
 export function productImageUrl(p: Pick<Product, "code" | "slug">): string {
-  return hasPhoto(p.code) ? absolute(`/products/${encodeURIComponent(p.code)}.jpg`) : absolute(`/og/p/${p.slug}`);
+  const photo = photoUrl(p.code);
+  return photo ? absolute(photo) : absolute(`/og/p/${p.slug}`);
 }
 
 const filled = (v: string | null | undefined) => (isPlaceholder(v) ? undefined : v!);
