@@ -21,7 +21,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
     <div className="mx-auto max-w-[800px] px-4 sm:px-8 pt-12">
       {placed && <p className="bg-sand border border-line p-4 mb-8">Thank you. Your order is placed and a confirmation email is on its way.</p>}
       <p className="eyebrow text-bronze">{STATUS_LABEL[o.status]}</p>
-      <h1 className="font-display text-5xl mt-2 mb-1">Order {o.number}</h1>
+      <h1 className="font-display uppercase tracking-[0.04em] text-4xl md:text-5xl mt-2 mb-1">Order {o.number}</h1>
       <p className="text-muted mb-10">
         {new Date(o.createdAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })} · {o.payment === "cod" ? "Cash on delivery" : o.paid ? "Paid online" : "Payment pending"} · {DELIVERY[o.delivery]}
       </p>

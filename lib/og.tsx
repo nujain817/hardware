@@ -35,9 +35,10 @@ export async function storeCard() {
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", background: `radial-gradient(ellipse at 50% 35%, #3a3a36, ${C.stone} 75%)`, color: C.cream }}>
         <div style={{ fontFamily: "Body, BodyExt", fontSize: 22, letterSpacing: 8, textTransform: "uppercase", color: C.gold, display: "flex" }}>Kohler · Brizo · Delta · Duravit</div>
-        <div style={{ fontFamily: "Display, DisplayExt", fontSize: 108, letterSpacing: 22, textTransform: "uppercase", marginTop: 34, display: "flex" }}>{STORE.name}</div>
-        <div style={{ width: 90, height: 1, background: C.gold, marginTop: 34 }} />
-        <div style={{ fontFamily: "Display, DisplayExt", fontSize: 44, marginTop: 30, color: "#ece7de", display: "flex" }}>{STORE.tagline}</div>
+        <div style={{ width: 640, height: 2, background: C.gold, marginTop: 44 }} />
+        <div style={{ fontFamily: "Display, DisplayExt", fontSize: 108, letterSpacing: 44, paddingLeft: 44, textTransform: "uppercase", marginTop: 22, display: "flex" }}>{STORE.name}</div>
+        <div style={{ width: 640, height: 2, background: C.gold, marginTop: 18 }} />
+        <div style={{ fontFamily: "Body, BodyExt", fontSize: 24, letterSpacing: 12, paddingLeft: 12, textTransform: "uppercase", marginTop: 34, color: C.gold, display: "flex" }}>{STORE.tagline}</div>
       </div>
     ),
     { ...OG_SIZE, fonts: await loadFonts(), headers: CACHE },

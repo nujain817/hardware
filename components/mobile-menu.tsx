@@ -1,5 +1,7 @@
 "use client";
 
+import { Logo } from "./logo";
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -51,7 +53,7 @@ export function MobileMenu({ menus, signedIn, storeName, whatsapp }: Props) {
           className={`absolute inset-y-0 left-0 w-[86%] max-w-[380px] bg-cream flex flex-col shadow-2xl transition-transform duration-300 ease-out ${open ? "translate-x-0" : "-translate-x-full"}`}
         >
           <div className="flex items-center justify-between px-5 py-4 border-b border-line">
-            <span className="font-display text-xl tracking-[0.14em] uppercase">{storeName}</span>
+            <Logo size="sm" tagline={false} />
             <button type="button" onClick={close} className="p-2 -mr-2" aria-label="Close menu" tabIndex={open ? 0 : -1}>
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" /></svg>
             </button>

@@ -12,6 +12,7 @@ import { CartProvider } from "@/components/cart-context";
 import { CartLink } from "@/components/cart-link";
 import { AuthHashForward } from "@/components/auth-hash-forward";
 import { MobileMenu } from "@/components/mobile-menu";
+import { Logo } from "@/components/logo";
 import { loadShop } from "@/lib/shop";
 import { getUser } from "@/lib/auth";
 import { isLive } from "@/lib/data";
@@ -48,7 +49,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             Store pickup <span className="text-gold mx-2">·</span> Cash on delivery <span className="text-gold mx-2">·</span> GST invoice on every order
           </div>
           <div className="sticky top-0 z-40 bg-cream/90 backdrop-blur-md border-b border-line">
-            <header className="mx-auto w-full max-w-[1360px] px-4 sm:px-8 py-3.5 sm:py-5 grid grid-cols-[1fr_auto_1fr] items-center gap-3 md:gap-4">
+            <header className="mx-auto w-full max-w-[1360px] px-4 sm:px-8 py-4 sm:py-6 grid grid-cols-[1fr_auto_1fr] items-center gap-3 md:gap-4">
               <div className="md:hidden">
                 <MobileMenu
                   menus={menus.map((m) => ({ name: m.name, href: `/c/${slugify(m.name)}`, count: m.count }))}
@@ -62,9 +63,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <label htmlFor="q" className="sr-only">Search</label>
                 <input id="q" name="q" placeholder="Search products or codes" className="bg-transparent py-2 text-sm outline-none w-full placeholder:text-muted" />
               </form>
-              <Link href="/" className="flex flex-col items-center gap-1.5 sm:gap-2 text-center whitespace-nowrap hover:text-ink">
-                <span className="font-display text-[22px] sm:text-[34px] leading-none tracking-[0.14em] sm:tracking-[0.28em] uppercase">{STORE.name}</span>
-                <span className="text-[8px] sm:text-[9px] tracking-[0.22em] sm:tracking-[0.34em] uppercase text-bronze">{STORE.tagline}</span>
+              <Link href="/" className="flex justify-center whitespace-nowrap hover:text-ink">
+                <Logo size="md" />
               </Link>
               <nav aria-label="Account" className="flex justify-end items-center gap-3 sm:gap-6 eyebrow !text-[10px] sm:!text-[11px] !tracking-[0.12em] sm:!tracking-[0.2em] whitespace-nowrap">
                 <Link href={user ? "/account" : "/login"} className="link-line hidden md:inline">{user ? "Account" : "Sign in"}</Link>
@@ -89,9 +89,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <footer className="bg-ink text-[#cfc9bf] mt-28">
             <div className="mx-auto max-w-[1360px] px-4 sm:px-8 py-16 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 text-sm leading-8">
               <div>
-                <div className="font-display text-2xl xl:text-3xl tracking-[0.18em] uppercase text-cream whitespace-nowrap">{STORE.name}</div>
-                <p className="text-[10px] tracking-[0.28em] uppercase text-gold mt-1 mb-3">{STORE.tagline}</p>
-                <p className="leading-6 mb-3">{STORE.description}</p>
+                <div className="mb-6"><Logo tone="cream" size="lg" /></div>
+                <p className="leading-6 mb-3 max-w-[300px]">{STORE.description}</p>
                 <p>{STORE.address}</p>
                 <p>{STORE.phone} · {STORE.email}</p>
                 <p>GSTIN {STORE.gstin}</p>

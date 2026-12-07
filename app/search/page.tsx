@@ -16,10 +16,10 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       sp={sp}
       scope={{}}
       banner={
-        <form action="/search" className="flex max-w-[560px] border-b border-[#8a8276] focus-within:border-gold transition-colors">
+        <form action="/search" className="flex max-w-[560px] border-b border-taupe focus-within:border-ink transition-colors">
           <label htmlFor="search-q" className="sr-only">Search</label>
-          <input id="search-q" name="q" defaultValue={q} placeholder="Product, code, brand or series" className="flex-1 bg-transparent py-3 text-lg text-cream placeholder:text-[#9b9184] outline-none" />
-          <button className="eyebrow !text-[11px] text-gold px-2 hover:text-cream">Search</button>
+          <input id="search-q" name="q" defaultValue={q} placeholder="Product, code, brand or series" className="flex-1 bg-transparent py-3 text-lg text-ink placeholder:text-muted outline-none" />
+          <button className="btn btn-pill !min-h-[40px] !px-5 !text-[11px] self-center">Search</button>
         </form>
       }
     />

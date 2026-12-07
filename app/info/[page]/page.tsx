@@ -31,7 +31,8 @@ export default async function InfoPage({ params }: { params: Promise<{ page: str
   return (
     <div className="mx-auto max-w-[720px] px-4 sm:px-8 pt-14">
       {(page === "contact" || page === "about") && <JsonLd data={storeJsonLd()} />}
-      <h1 className="font-display text-[48px] md:text-[64px] leading-none mb-10">{p.title}</h1>
+      <p className="eyebrow !text-[11px] text-bronze mb-5 flex items-center gap-4"><span className="w-10 h-px bg-gold" aria-hidden="true" />{STORE.name}</p>
+      <h1 className="font-display uppercase tracking-[0.04em] text-[38px] md:text-[56px] leading-[1.02] mb-10">{p.title}</h1>
       {p.body.map((t) => <p key={t} className="mb-5 leading-relaxed">{t}</p>)}
     </div>
   );

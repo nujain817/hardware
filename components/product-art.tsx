@@ -208,7 +208,7 @@ export function ProductArt({ product, tone = "light", className = "" }: { produc
   const label = [product.brand && product.brand !== "General" ? product.brand : "", product.name, product.finish ? `in ${product.finish}` : ""].filter(Boolean).join(" ");
   return (
     <div
-      className={`w-full relative overflow-hidden ${tone === "clear" ? "" : tone === "dark" ? "bg-[radial-gradient(ellipse_at_50%_35%,#4a4037,#2a2521_75%)]" : "bg-[radial-gradient(ellipse_at_50%_30%,#fbf8f3,#ebe3d6_78%)]"} ${className}`}
+      className={`w-full relative overflow-hidden ${tone === "clear" ? "" : tone === "dark" ? "bg-[radial-gradient(ellipse_at_50%_35%,#3d3d39,#20211f_75%)]" : "bg-[radial-gradient(ellipse_at_50%_30%,#faf8f4,#e8e1d5_78%)]"} ${className}`}
       role="img"
       aria-label={`${label} (illustration, photo coming soon)`}
     >

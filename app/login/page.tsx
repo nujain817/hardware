@@ -44,7 +44,7 @@ export default async function LoginPage({ searchParams }: Props) {
   return (
     <div className="mx-auto max-w-[480px] px-4 my-16 md:my-24 py-12 px-6 sm:px-12 text-center bg-sand border border-line">
       <p className="eyebrow text-bronze mb-4">Welcome</p>
-      <h1 className="font-display text-[48px] md:text-[60px] leading-none mb-5">{title}</h1>
+      <h1 className="font-display uppercase tracking-[0.04em] text-[38px] md:text-[52px] leading-[1.02] mb-5">{title}</h1>
       <p className="text-muted mb-10">{intro}</p>
       {sp.error && <p className="text-sale text-sm mb-6" role="alert">{ERRORS[sp.error] ?? ERRORS.failed}</p>}
       {sp.info && INFO[sp.info] && <p className="text-sm mb-6 border border-line bg-white p-4 text-left" role="status">{INFO[sp.info]}</p>}

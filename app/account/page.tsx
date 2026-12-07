@@ -18,7 +18,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
       <div className="flex flex-wrap justify-between items-end gap-4 mb-10">
         <div>
           <p className="eyebrow text-bronze mb-4">Your account</p>
-          <h1 className="font-display text-[48px] md:text-[60px] leading-none">{user.name && !user.name.includes("@") ? `Hello, ${user.name.split(" ")[0]}` : "Welcome back"}</h1>
+          <h1 className="font-display uppercase tracking-[0.04em] text-[38px] md:text-[52px] leading-[1.02]">{user.name && !user.name.includes("@") ? `Hello, ${user.name.split(" ")[0]}` : "Welcome back"}</h1>
           <p className="text-muted mt-3">{user.email}</p>
           {password === "updated" && <p className="text-sm mt-3" role="status">Your new password is saved.</p>}
         </div>

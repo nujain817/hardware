@@ -21,7 +21,7 @@ export default async function ResetPasswordPage({ searchParams }: { searchParams
   return (
     <div className="mx-auto max-w-[480px] px-4 my-16 md:my-24 py-12 px-6 sm:px-12 text-center bg-sand border border-line">
       <p className="eyebrow text-bronze mb-4">Your account</p>
-      <h1 className="font-display text-[44px] md:text-[56px] leading-none mb-5">New password</h1>
+      <h1 className="font-display uppercase tracking-[0.04em] text-[36px] md:text-[50px] leading-[1.02] mb-5">New password</h1>
       <p className="text-muted mb-10">Choose a new password for your account.</p>
       {error && <p className="text-sale text-sm mb-6" role="alert">{ERRORS[error] ?? ERRORS.failed}</p>}
       <form action={setNewPassword} className="flex flex-col gap-3 text-left">
