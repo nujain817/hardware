@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   formatDetection: { telephone: false },
 };
 
-export const viewport: Viewport = { themeColor: "#2b2724" };
+export const viewport: Viewport = { themeColor: "#20211f" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const [{ menus }, user] = await Promise.all([loadShop(), getUser()]);
@@ -44,7 +44,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               Preview: sample stock, test payments and demo sign-in. Nothing here is a real order.
             </div>
           )}
-          <div className="bg-ink text-[#d9cfbf] text-center text-[10px] sm:text-[11px] tracking-[0.22em] uppercase py-2.5 px-4">
+          <div className="bg-ink text-[#d9d3c9] text-center text-[10px] sm:text-[11px] tracking-[0.22em] uppercase py-2.5 px-4">
             Store pickup <span className="text-gold mx-2">·</span> Cash on delivery <span className="text-gold mx-2">·</span> GST invoice on every order
           </div>
           <div className="sticky top-0 z-40 bg-cream/90 backdrop-blur-md border-b border-line">
@@ -86,7 +86,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </nav>
           </div>
           <main className="flex-1">{children}</main>
-          <footer className="bg-ink text-[#cfc6b8] mt-28">
+          <footer className="bg-ink text-[#cfc9bf] mt-28">
             <div className="mx-auto max-w-[1360px] px-4 sm:px-8 py-16 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 text-sm leading-8">
               <div>
                 <div className="font-display text-2xl xl:text-3xl tracking-[0.18em] uppercase text-cream whitespace-nowrap">{STORE.name}</div>

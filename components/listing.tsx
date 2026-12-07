@@ -110,16 +110,16 @@ export function Listing({
 
   return (
     <>
-    <section className="relative bg-[#2a2420] text-cream overflow-hidden">
+    <section className="relative bg-[#20211f] text-cream overflow-hidden">
       <Stone glowX={0.78} />
       <div className="relative mx-auto max-w-[1360px] px-4 sm:px-8 py-14 md:py-20 grid md:grid-cols-[1fr_340px] lg:grid-cols-[1fr_420px] gap-10 items-center">
         <div>
           <p className="rise eyebrow !text-[11px] text-gold mb-6 flex items-center gap-4">
             <span className="w-10 h-px bg-gold" aria-hidden="true" />
-            <Link href="/" className="link-line text-gold hover:text-cream">Home</Link> <span className="text-[#6d6155]">/</span> <span className="text-[#d9cfbf]">{title}</span>
+            <Link href="/" className="link-line text-gold hover:text-cream">Home</Link> <span className="text-[#6d6155]">/</span> <span className="text-[#d9d3c9]">{title}</span>
           </p>
           <h1 className="rise rise-2 font-display font-normal text-[48px] md:text-[84px] leading-[0.95]">{title}</h1>
-          {(intro ?? MENU_INTRO[title]) && <p className="rise rise-3 text-[#ece3d4] mt-6 max-w-[560px] text-lg leading-relaxed">{intro ?? MENU_INTRO[title]}</p>}
+          {(intro ?? MENU_INTRO[title]) && <p className="rise rise-3 text-[#ece7de] mt-6 max-w-[560px] text-lg leading-relaxed">{intro ?? MENU_INTRO[title]}</p>}
           {banner && <div className="rise rise-3 mt-8">{banner}</div>}
           <dl className="rise rise-4 flex flex-wrap gap-x-10 gap-y-4 mt-10">
             {[
@@ -129,7 +129,7 @@ export function Listing({
             ].map(([n, t]) => (
               <div key={t} className="flex items-baseline gap-2.5">
                 <dd className="font-display text-4xl text-gold">{n}</dd>
-                <dt className="eyebrow !text-[10px] text-[#cfc6b8]">{t}</dt>
+                <dt className="eyebrow !text-[10px] text-[#cfc9bf]">{t}</dt>
               </div>
             ))}
           </dl>

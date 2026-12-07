@@ -91,7 +91,7 @@ export function CheckoutForm({ name, testPayments, onlinePayments }: { name: str
         currency: "INR",
         name: STORE.name,
         prefill: { name: j.razorpay.name, email: j.razorpay.email, contact: j.razorpay.phone },
-        theme: { color: "#2B2724" },
+        theme: { color: "#20211f" },
         handler: async (resp: Record<string, string>) => {
           const v = await fetch("/api/payments/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ orderId: j.orderId, ...resp }) });
           if (v.ok) finish(j.orderId);

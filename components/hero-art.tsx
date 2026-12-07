@@ -1,31 +1,31 @@
-/** Hero artwork until a real photo arrives: a dark stone shower wall with a gold rain shower. */
+/** Hero artwork until a real photo arrives: a warm ivory stone wall with a champagne-gold rain shower. */
 export function HeroArt() {
   return (
-    <svg className="absolute inset-0 w-full h-full opacity-50 md:opacity-100" viewBox="0 0 1440 760" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+    <svg className="absolute inset-0 w-full h-full opacity-30 md:opacity-100" viewBox="0 0 1440 760" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
       <defs>
         <linearGradient id="hero-wall" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#2a2420" />
-          <stop offset=".55" stopColor="#3d342c" />
-          <stop offset="1" stopColor="#231e1a" />
+          <stop offset="0" stopColor="#F3EFE7" />
+          <stop offset=".55" stopColor="#E9E2D6" />
+          <stop offset="1" stopColor="#DDD5C8" />
         </linearGradient>
         <radialGradient id="hero-glow" cx="0.72" cy="0.38" r="0.45">
-          <stop offset="0" stopColor="#e3c58b" stopOpacity=".28" />
-          <stop offset="1" stopColor="#e3c58b" stopOpacity="0" />
+          <stop offset="0" stopColor="#ffffff" stopOpacity=".55" />
+          <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
         </radialGradient>
         <linearGradient id="hero-gold" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#7f5f27" />
-          <stop offset=".45" stopColor="#f3d896" />
-          <stop offset=".6" stopColor="#d9b56a" />
-          <stop offset="1" stopColor="#8f6c2e" />
+          <stop offset="0" stopColor="#8C7448" />
+          <stop offset=".45" stopColor="#EADBB8" />
+          <stop offset=".6" stopColor="#C4A779" />
+          <stop offset="1" stopColor="#8C7448" />
         </linearGradient>
         <linearGradient id="hero-water" gradientUnits="userSpaceOnUse" x1="0" y1="140" x2="0" y2="720">
-          <stop offset="0" stopColor="#f2e6cc" stopOpacity=".5" />
-          <stop offset="1" stopColor="#f2e6cc" stopOpacity="0" />
+          <stop offset="0" stopColor="#A49B8D" stopOpacity=".55" />
+          <stop offset="1" stopColor="#A49B8D" stopOpacity="0" />
         </linearGradient>
         <linearGradient id="hero-fade" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#221d19" stopOpacity=".92" />
-          <stop offset=".55" stopColor="#221d19" stopOpacity=".35" />
-          <stop offset="1" stopColor="#221d19" stopOpacity="0" />
+          <stop offset="0" stopColor="#F3EFE7" stopOpacity=".97" />
+          <stop offset=".55" stopColor="#F3EFE7" stopOpacity=".55" />
+          <stop offset="1" stopColor="#F3EFE7" stopOpacity="0" />
         </linearGradient>
         <filter id="hero-grain">
           <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch" />
@@ -33,14 +33,14 @@ export function HeroArt() {
         </filter>
         <filter id="hero-vein">
           <feTurbulence type="fractalNoise" baseFrequency=".004 .02" numOctaves="4" seed="7" />
-          <feColorMatrix values="0 0 0 0 .89  0 0 0 0 .80  0 0 0 0 .64  0 0 0 -2.4 1.35" />
+          <feColorMatrix values="0 0 0 0 .64  0 0 0 0 .61  0 0 0 0 .55  0 0 0 -2.4 1.35" />
         </filter>
       </defs>
 
       <rect width="1440" height="760" fill="url(#hero-wall)" />
       <rect width="1440" height="760" filter="url(#hero-vein)" opacity=".22" />
       {/* stone slab seams */}
-      <g stroke="#14110f" strokeOpacity=".55" strokeWidth="1.5">
+      <g stroke="#A49B8D" strokeOpacity=".45" strokeWidth="1.5">
         <path d="M760 0v760M1120 0v760M760 380h680" />
       </g>
       <rect width="1440" height="760" fill="url(#hero-glow)" />
@@ -61,7 +61,7 @@ export function HeroArt() {
       <circle cx="1010" cy="560" r="33" fill="none" stroke="#000" strokeOpacity=".18" />
       <path d="M1016 553l58-26 4 9-56 27z" fill="url(#hero-gold)" />
       {/* floor */}
-      <rect y="700" width="1440" height="60" fill="#1a1613" opacity=".7" />
+      <rect y="700" width="1440" height="60" fill="#A49B8D" opacity=".25" />
       <rect width="1440" height="760" fill="url(#hero-fade)" />
       <rect width="1440" height="760" filter="url(#hero-grain)" />
     </svg>

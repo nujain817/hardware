@@ -48,29 +48,27 @@ export default async function Home() {
   return (
     <>
       <JsonLd data={[storeJsonLd(), websiteJsonLd()]} />
-      <section className="relative bg-[#2a2420] text-cream min-h-[600px] md:min-h-[720px] flex items-end overflow-hidden">
+      <section className="relative bg-cream text-ink min-h-[600px] md:min-h-[720px] flex items-center overflow-hidden">
         <HeroArt />
-        <div className="relative mx-auto w-full max-w-[1360px] px-4 sm:px-8 pb-16 md:pb-24">
-          <p className="rise eyebrow text-gold mb-6 flex items-center gap-4">
+        <div className="relative mx-auto w-full max-w-[1360px] px-4 sm:px-8 py-20 md:py-28">
+          <p className="rise eyebrow text-bronze mb-6 flex items-center gap-4">
             <span className="w-10 h-px bg-gold" aria-hidden="true" />
-            {STORE.tagline}
+            {STORE.name}
           </p>
-          <h1 className="rise rise-2 font-display font-normal text-[52px] md:text-[96px] leading-[0.95] max-w-[820px]">
-            Water, <em className="text-gold">dressed in gold</em>
+          <h1 className="rise rise-2 font-display font-normal uppercase text-[44px] sm:text-[60px] md:text-[84px] leading-[1.02] tracking-[0.04em] max-w-[760px]">
+            {STORE.tagline}
           </h1>
-          <p className="rise rise-3 mt-8 mb-10 text-lg leading-relaxed text-[#ece3d4] max-w-[480px]">
-            {STORE.description}
-            <span className="flex flex-wrap gap-x-2 mt-4 text-xs sm:text-sm tracking-[0.2em] uppercase text-gold">
-              {STORE.categories.map((c, i) => (
-                <span key={c} className="whitespace-nowrap">{c}{i < STORE.categories.length - 1 ? " ·" : ""}</span>
-              ))}
-            </span>
+          <p className="rise rise-3 mt-7 text-lg leading-relaxed text-[#3a3a36] max-w-[500px]">{STORE.description}</p>
+          <p className="rise rise-3 mt-4 mb-10 flex flex-wrap gap-x-2 text-xs sm:text-[13px] tracking-[0.2em] uppercase text-bronze max-w-[560px]">
+            {STORE.categories.map((c, i) => (
+              <span key={c} className="whitespace-nowrap">{c}{i < STORE.categories.length - 1 ? " ·" : ""}</span>
+            ))}
           </p>
           <div className="rise rise-4 flex flex-wrap gap-4">
-            <Link href="/finish/gold" className="btn !bg-gold !border-gold !text-ink hover:!bg-cream hover:!border-cream">
-              Discover the collection
+            <Link href="/finish/gold" className="btn btn-pill">
+              Explore the collection
             </Link>
-            <Link href="/c/showers" className="btn !bg-transparent !border-[#cdbb98] !text-cream hover:!bg-cream hover:!text-ink">
+            <Link href="/c/showers" className="btn btn-outline !rounded-full">
               Shop showers
             </Link>
           </div>
@@ -81,7 +79,7 @@ export default async function Home() {
         <div className="mx-auto max-w-[1360px] px-4 sm:px-8 py-8 flex flex-wrap items-center justify-center gap-x-12 gap-y-3">
           <span className="eyebrow !text-[10px] text-muted w-full text-center md:w-auto">Authorised for</span>
           {HOUSES.map((b) => (
-            <Link key={b} href={`/brand/${slugify(b)}`} className="font-display text-2xl md:text-[28px] tracking-[0.18em] uppercase text-[#8a7d6d] hover:text-ink transition-colors">
+            <Link key={b} href={`/brand/${slugify(b)}`} className="font-display text-2xl md:text-[28px] tracking-[0.18em] uppercase text-[#8a8276] hover:text-ink transition-colors">
               {b}
             </Link>
           ))}
@@ -121,10 +119,10 @@ export default async function Home() {
             {collections.map((c) => (
               <Link key={c.series} href={`/search?q=${encodeURIComponent(c.series)}&brand=${encodeURIComponent(c.brand)}`} className="group relative block overflow-hidden text-cream hover:text-cream">
                 <ProductImage product={c.lead!} tone="dark" className="aspect-[4/5]" />
-                <div className="absolute inset-x-0 bottom-0 p-7 bg-gradient-to-t from-[#1d1916]/85 via-[#1d1916]/40 to-transparent pt-24">
+                <div className="absolute inset-x-0 bottom-0 p-7 bg-gradient-to-t from-[#1a1b19]/85 via-[#1a1b19]/40 to-transparent pt-24">
                   <span className="eyebrow text-gold">{c.brand}</span>
                   <span className="block font-display text-4xl capitalize mt-2">{c.series.toLowerCase()}</span>
-                  <span className="block text-sm text-[#d9cfbf] mt-1">{c.note}</span>
+                  <span className="block text-sm text-[#d9d3c9] mt-1">{c.note}</span>
                   <span className="eyebrow !text-[11px] mt-5 inline-flex items-center gap-3">
                     {c.count} pieces
                     <span className="w-6 h-px bg-current transition-all duration-500 group-hover:w-12" aria-hidden="true" />
@@ -144,7 +142,7 @@ export default async function Home() {
             <p className="font-display text-[34px] md:text-[44px] leading-[1.15]">
               See the finish in person before it goes on your wall.
             </p>
-            <p className="text-[#cfc6b8] mt-6 leading-relaxed max-w-[440px]">
+            <p className="text-[#cfc9bf] mt-6 leading-relaxed max-w-[440px]">
               Visit us to see metals and ceramics side by side. Order online to collect from the showroom, or have it delivered with care to your site.
             </p>
             <Link href="/info/contact" className="eyebrow !text-[11px] text-gold mt-8 link-line self-start hover:text-cream">Visit the showroom</Link>
@@ -159,7 +157,7 @@ export default async function Home() {
               <div key={t} className={`p-8 md:p-12 flex flex-col justify-end min-h-[180px] border-[#4a423a] ${i % 2 === 0 ? "border-r" : ""} ${i < 2 ? "border-b" : ""}`}>
                 <dt className="sr-only">{t}</dt>
                 <dd className="font-display text-5xl md:text-6xl text-gold">{n}</dd>
-                <dd className="text-sm text-[#cfc6b8] mt-3">{t}</dd>
+                <dd className="text-sm text-[#cfc9bf] mt-3">{t}</dd>
               </div>
             ))}
           </dl>
@@ -200,7 +198,7 @@ export default async function Home() {
             ["GST billing", "A GST invoice with every order.", "M6 3h9l3 3v15H6zM9 10h6M9 14h6M9 18h4"],
           ].map(([t, d, icon]) => (
             <div key={t} className="flex gap-4">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#7a5c33" strokeWidth="1.2" strokeLinejoin="round" className="shrink-0 mt-0.5" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#76603b" strokeWidth="1.2" strokeLinejoin="round" className="shrink-0 mt-0.5" aria-hidden="true">
                 <path d={icon} />
               </svg>
               <div>

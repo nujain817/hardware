@@ -67,7 +67,7 @@ export function ImportForm() {
         onDrop={(e) => { e.preventDefault(); setOver(false); pick(e.dataTransfer.files?.[0]); }}
         className={`flex flex-col sm:flex-row items-center gap-6 border-2 border-dashed px-8 py-10 cursor-pointer transition-colors focus-within:outline-2 focus-within:outline-bronze focus-within:outline-offset-2 ${over ? "border-bronze bg-sand" : file ? "border-ok/50 bg-white" : "border-[#cdbfa9] bg-white hover:border-bronze hover:bg-sand/60"}`}
       >
-        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke={file ? "#2f6b3f" : "#7a5c33"} strokeWidth="1.2" strokeLinejoin="round" className="shrink-0" aria-hidden="true">
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke={file ? "#2f6b3f" : "#76603b"} strokeWidth="1.2" strokeLinejoin="round" className="shrink-0" aria-hidden="true">
           <path d="M6 3h9l4 4v14H6z" /><path d="M15 3v4h4" />
           {file ? <path d="M9 14l2 2 4-4" /> : <path d="M12 17v-6M9.5 13.5L12 11l2.5 2.5" />}
         </svg>

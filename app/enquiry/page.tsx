@@ -18,17 +18,17 @@ export default async function EnquiryPage({ searchParams }: Props) {
   const lookingFor = (product || q).slice(0, 200);
   return (
     <>
-      <section className="relative bg-[#2a2420] text-cream overflow-hidden">
+      <section className="relative bg-[#20211f] text-cream overflow-hidden">
         <Stone glowX={0.8} />
         <div className="relative mx-auto max-w-[1360px] px-4 sm:px-8 py-16 md:py-24">
           <p className="rise eyebrow !text-[11px] text-gold mb-6 flex items-center gap-4">
             <span className="w-10 h-px bg-gold" aria-hidden="true" />
-            <Link href="/" className="link-line text-gold hover:text-cream">Home</Link> <span className="text-[#6d6155]">/</span> <span className="text-[#d9cfbf]">Enquiry</span>
+            <Link href="/" className="link-line text-gold hover:text-cream">Home</Link> <span className="text-[#6d6155]">/</span> <span className="text-[#d9d3c9]">Enquiry</span>
           </p>
           <h1 className="rise rise-2 font-display font-normal text-[46px] md:text-[80px] leading-[0.95] max-w-[820px]">
             Can&apos;t find it? <em className="text-gold">We&apos;ll source it.</em>
           </h1>
-          <p className="rise rise-3 text-[#ece3d4] mt-6 max-w-[560px] text-lg leading-relaxed">
+          <p className="rise rise-3 text-[#ece7de] mt-6 max-w-[560px] text-lg leading-relaxed">
             Many pieces not listed here can be ordered from our brands&apos; full ranges. Tell us what you need and we&apos;ll come back with availability and price.
           </p>
         </div>

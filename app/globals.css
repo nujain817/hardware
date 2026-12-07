@@ -1,14 +1,15 @@
 @import "tailwindcss";
 
 @theme {
-  --color-cream: #f7f4ef;
-  --color-sand: #efe9df;
-  --color-stone: #eae2d6;
-  --color-line: #e2d9cb;
-  --color-ink: #2b2724;
-  --color-muted: #6b625a;
-  --color-bronze: #7a5c33;
-  --color-gold: #e3c58b;
+  --color-cream: #f3efe7;
+  --color-sand: #ece6db;
+  --color-stone: #e4dccf;
+  --color-line: #ddd6ca;
+  --color-ink: #20211f;
+  --color-muted: #6b645a;
+  --color-bronze: #76603b;
+  --color-gold: #c4a779;
+  --color-taupe: #a49b8d;
   --color-sale: #9a3b1e;
   --color-ok: #2f6b3f;
   --font-display: "Cormorant Garamond", Georgia, serif;
@@ -64,6 +65,19 @@
   &:disabled {
     opacity: 0.45;
     cursor: not-allowed;
+  }
+}
+
+@utility btn-pill {
+  border-radius: 9999px;
+  background: var(--color-gold);
+  border-color: var(--color-gold);
+  color: var(--color-ink);
+  box-shadow: 0 8px 24px -12px rgb(32 33 31 / 0.45);
+  &:hover {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-cream);
   }
 }
 

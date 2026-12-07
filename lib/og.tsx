@@ -28,16 +28,16 @@ const CACHE = {
   "Netlify-CDN-Cache-Control": "public, max-age=86400, stale-while-revalidate=604800",
 };
 
-const C = { cream: "#f7f4ef", ink: "#2b2724", bronze: "#7a5c33", gold: "#e3c58b", stone: "#2a2420", muted: "#cfc6b8" };
+const C = { cream: "#f3efe7", ink: "#20211f", bronze: "#76603b", gold: "#c4a779", stone: "#20211f", muted: "#cfc9bf" };
 
 export async function storeCard() {
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", background: `radial-gradient(ellipse at 50% 35%, #4a4037, ${C.stone} 75%)`, color: C.cream }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", background: `radial-gradient(ellipse at 50% 35%, #3a3a36, ${C.stone} 75%)`, color: C.cream }}>
         <div style={{ fontFamily: "Body, BodyExt", fontSize: 22, letterSpacing: 8, textTransform: "uppercase", color: C.gold, display: "flex" }}>Kohler · Brizo · Delta · Duravit</div>
         <div style={{ fontFamily: "Display, DisplayExt", fontSize: 108, letterSpacing: 22, textTransform: "uppercase", marginTop: 34, display: "flex" }}>{STORE.name}</div>
         <div style={{ width: 90, height: 1, background: C.gold, marginTop: 34 }} />
-        <div style={{ fontFamily: "Display, DisplayExt", fontSize: 44, marginTop: 30, color: "#ece3d4", display: "flex" }}>{STORE.tagline}</div>
+        <div style={{ fontFamily: "Display, DisplayExt", fontSize: 44, marginTop: 30, color: "#ece7de", display: "flex" }}>{STORE.tagline}</div>
       </div>
     ),
     { ...OG_SIZE, fonts: await loadFonts(), headers: CACHE },
@@ -48,7 +48,7 @@ export async function productCard(p: Product, opts: { title: string; price: stri
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", background: C.cream, color: C.ink }}>
-        <div style={{ width: 560, height: "100%", display: "flex", alignItems: "center", justifyContent: "center", background: `radial-gradient(ellipse at 50% 35%, #4a4037, ${C.stone} 75%)` }}>
+        <div style={{ width: 560, height: "100%", display: "flex", alignItems: "center", justifyContent: "center", background: `radial-gradient(ellipse at 50% 35%, #3a3a36, ${C.stone} 75%)` }}>
           <ArtSvg product={p} tone="dark" style={{ width: 400, height: 400 }} />
         </div>
         <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", padding: "0 64px" }}>
@@ -57,10 +57,10 @@ export async function productCard(p: Product, opts: { title: string; price: stri
           {p.finishFamily !== "Not applicable" && !opts.title.toLowerCase().includes(p.finish.toLowerCase()) && <div style={{ fontFamily: "Body, BodyExt", fontSize: 24, color: "#6f665c", marginTop: 20, display: "flex" }}>{p.finish}</div>}
           <div style={{ display: "flex", alignItems: "baseline", marginTop: 34 }}>
             <div style={{ fontFamily: "Display, DisplayExt", fontSize: 60, display: "flex" }}>{opts.price}</div>
-            {opts.mrp && <div style={{ fontFamily: "Body, BodyExt", fontSize: 26, color: "#8a7d6d", marginLeft: 18, textDecoration: "line-through", display: "flex" }}>{opts.mrp}</div>}
+            {opts.mrp && <div style={{ fontFamily: "Body, BodyExt", fontSize: 26, color: "#8a8276", marginLeft: 18, textDecoration: "line-through", display: "flex" }}>{opts.mrp}</div>}
             {opts.percentOff > 0 && <div style={{ fontFamily: "Body, BodyExt", fontSize: 20, background: "#9a3b1e", color: C.cream, padding: "6px 12px", marginLeft: 18, display: "flex" }}>{`${opts.percentOff}% OFF`}</div>}
           </div>
-          <div style={{ fontFamily: "Body, BodyExt", fontSize: 20, color: "#8a7d6d", marginTop: 12, display: "flex" }}>{`MRP incl. GST · Code ${p.code}`}</div>
+          <div style={{ fontFamily: "Body, BodyExt", fontSize: 20, color: "#8a8276", marginTop: 12, display: "flex" }}>{`MRP incl. GST · Code ${p.code}`}</div>
           <div style={{ fontFamily: "Display, DisplayExt", fontSize: 30, letterSpacing: 10, textTransform: "uppercase", marginTop: 46, display: "flex" }}>{STORE.name}</div>
         </div>
       </div>

@@ -185,7 +185,7 @@ export default async function ProductPage({ params }: Props) {
               ["Pickup or delivery", "M3 7h11v9H3zM14 10h4l3 3v3h-7"],
             ].map(([t, d]) => (
               <li key={t} className="flex flex-col items-center gap-2">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7a5c33" strokeWidth="1.2" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#76603b" strokeWidth="1.2" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
                 {t}
               </li>
             ))}
@@ -220,14 +220,14 @@ export default async function ProductPage({ params }: Props) {
     </div>
 
     {story && (
-      <section className="relative bg-[#2a2420] text-cream overflow-hidden mt-28">
+      <section className="relative bg-[#20211f] text-cream overflow-hidden mt-28">
         <Stone glowX={0.2} />
         <div className="relative mx-auto max-w-[1360px] px-4 sm:px-8 py-20 md:py-28 grid md:grid-cols-[380px_1fr] gap-12 md:gap-20 items-center">
           <span className="brushed block aspect-[4/3] md:aspect-square shadow-2xl" style={{ background: FINISH_SWATCH[p.finishFamily] }} aria-hidden="true" />
           <div>
             <p className="eyebrow text-gold mb-6 flex items-center gap-4"><span className="w-10 h-px bg-gold" aria-hidden="true" />The finish</p>
             <h2 className="font-display font-normal text-[44px] md:text-[64px] leading-none">{p.finish}</h2>
-            <p className="text-[#ece3d4] text-lg leading-relaxed mt-6 max-w-[560px]">{story}</p>
+            <p className="text-[#ece7de] text-lg leading-relaxed mt-6 max-w-[560px]">{story}</p>
             <Link href={`/finish/${slugify(p.finishFamily)}`} className="btn !bg-transparent !border-gold !text-cream hover:!bg-gold hover:!text-ink mt-10">
               Everything in {p.finishFamily === "Black" ? "matte black" : p.finishFamily.toLowerCase()}
             </Link>
