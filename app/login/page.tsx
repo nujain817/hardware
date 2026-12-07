@@ -72,6 +72,7 @@ export default async function LoginPage({ searchParams }: Props) {
         <>
           <form action={signUp} className="flex flex-col gap-3 text-left">
             <input type="hidden" name="next" value={next} />
+            <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
             <label className="text-sm">Full name<input name="name" required defaultValue={sp.name ?? ""} className="field mt-1" autoComplete="name" /></label>
             {email}
             <label className="text-sm">Password<input name="password" type="password" required minLength={8} className="field mt-1" autoComplete="new-password" /></label>

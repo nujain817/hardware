@@ -6,6 +6,7 @@ import { createClient } from "@supabase/supabase-js";
 import { isLive } from "@/lib/data";
 import { PREVIEW_COOKIE, supabaseAuth } from "@/lib/auth";
 import { SUPABASE_PUBLIC_KEY, SUPABASE_URL } from "@/lib/supabase-env";
+import { tooMany } from "@/lib/rate-limit";
 
 /** Only same-site paths, so the login page can't be used to send people elsewhere. */
 function safeNext(v: FormDataEntryValue | null): string {
@@ -75,6 +76,9 @@ export async function signIn(form: FormData) {
 
 export async function signUp(form: FormData) {
   const { next, email, password, name } = fields(form);
+  // Hidden field real people never fill in, and a limit on sign-ups from one place: stops bots.
+  if (String(form.get("website") ?? "")) back("signin", next, { info: "confirm", email });
+  if (await tooMany("signup", 5, 60 * 60 * 1000)) back("signup", next, { error: "rate", email, name });
   if (!name) back("signup", next, { error: "name", email });
   if (!EMAIL.test(email)) back("signup", next, { error: "email", email, name });
   if (password.length < MIN_PASSWORD) back("signup", next, { error: "short", email, name });
@@ -98,6 +102,7 @@ export async function signUp(form: FormData) {
 }
 
 export async function forgotPassword(form: FormData) {
+  if (await tooMany("forgot", 5, 60 * 60 * 1000)) back("forgot", safeNext(form.get("next")), { error: "rate" });
   const { next, email } = fields(form);
   if (!EMAIL.test(email)) back("forgot", next, { error: "email", email });
   const { error } = await mailer().auth.resetPasswordForEmail(email, { redirectTo: `${await origin()}/auth/confirm?next=/reset-password` });

@@ -94,7 +94,19 @@ export type Order = {
   subtotal: number;
   deliveryTotal: number;
   total: number;
+  /** Courier and tracking number, added by the store when the order is dispatched. */
+  tracking?: OrderTracking;
+  /** Every status change, oldest first. Older orders may not have it. */
+  history?: OrderEvent[];
+  /** Why the order was cancelled, and by whom. */
+  cancellation?: { by: "customer" | "store"; reason: string; at: string };
+  /** Money returned to the customer (online payments). */
+  refund?: OrderRefund;
 };
+
+export type OrderTracking = { courier: string; number: string; url?: string };
+export type OrderEvent = { status: OrderStatus; at: string; by: "customer" | "store" | "system"; note?: string };
+export type OrderRefund = { amount: number; method: string; reference: string; at: string };
 
 export type EnquiryStatus = "new" | "contacted" | "closed";
 
@@ -116,4 +128,9 @@ export type Enquiry = {
   source: string;
   /** Owner's private note. */
   note: string;
+  /** "notify": asked to be told when an out-of-stock product is back. */
+  kind?: "enquiry" | "notify";
+  /** For "notify": the product code, and when the back-in-stock email went out. */
+  code?: string;
+  notifiedAt?: string;
 };

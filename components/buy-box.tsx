@@ -4,8 +4,10 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCart } from "./cart-context";
+import { NotifyForm } from "./notify-form";
+import { whatsappLink } from "@/lib/store-config";
 
-export function BuyBox({ code, max }: { code: string; max: number }) {
+export function BuyBox({ code, max, name }: { code: string; max: number; name?: string }) {
   const { add, lines } = useCart();
   const router = useRouter();
   const inCart = lines.find((l) => l.code === code)?.qty ?? 0;
@@ -14,9 +16,13 @@ export function BuyBox({ code, max }: { code: string; max: number }) {
   const [added, setAdded] = useState(false);
   if (max <= 0)
     return (
-      <div className="border border-line bg-sand p-5 flex flex-wrap items-center justify-between gap-4">
-        <p className="text-sm text-muted">Currently out of stock. We can usually order it in for you.</p>
-        <Link href={`/enquiry?product=${encodeURIComponent(code)}`} className="btn">Enquire about this piece</Link>
+      <div className="border border-line bg-sand p-5 flex flex-col gap-4">
+        <p className="text-sm text-muted">Currently out of stock. We can usually order it in for you: ask us for the price and how long it takes.</p>
+        <div className="flex flex-wrap gap-3">
+          <a href={whatsappLink(`Hello, is ${name ?? "this product"} (code ${code}) available? How long would it take?`)} target="_blank" rel="noreferrer" className="btn">Ask on WhatsApp</a>
+          <Link href={`/enquiry?product=${encodeURIComponent(code)}`} className="btn btn-outline">Send an enquiry</Link>
+        </div>
+        <NotifyForm code={code} />
       </div>
     );
   const q = Math.min(qty, Math.max(1, room));

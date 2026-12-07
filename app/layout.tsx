@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import { SearchBox } from "@/components/search-box";
+import { Analytics } from "@/components/analytics";
 import "@fontsource/cormorant-garamond/400.css";
 import "@fontsource/cormorant-garamond/400-italic.css";
 import "@fontsource/cormorant-garamond/500.css";
@@ -37,6 +39,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en-IN">
       <body className="min-h-screen flex flex-col">
+        <Analytics />
         {isLive && <AuthHashForward />}
         <CartProvider>
           {!isLive && (
@@ -57,11 +60,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   whatsapp={STORE.whatsapp}
                 />
               </div>
-              <form action="/search" className="hidden md:flex items-center gap-2.5 border-b border-line focus-within:border-ink transition-colors max-w-[260px]">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" className="text-muted shrink-0" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
-                <label htmlFor="q" className="sr-only">Search</label>
-                <input id="q" name="q" placeholder="Search products or codes" className="bg-transparent py-2 text-sm outline-none w-full placeholder:text-muted" />
-              </form>
+              <SearchBox id="q" className="hidden md:flex items-center gap-2.5 border-b border-line focus-within:border-ink transition-colors max-w-[260px]" inputClassName="bg-transparent py-2 text-sm outline-none w-full placeholder:text-muted" />
               <Link href="/" className="font-display text-[22px] sm:text-[34px] leading-none tracking-[0.14em] sm:tracking-[0.28em] uppercase text-center whitespace-nowrap hover:text-ink">
                 {STORE.name}
               </Link>

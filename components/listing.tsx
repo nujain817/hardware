@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { facets, filterGroups, FINISH_SWATCH, prettySub, type Filters, type ProductGroup } from "@/lib/services/catalog";
+import { facets, filterGroups, spellingFix, FINISH_SWATCH, prettySub, type Filters, type ProductGroup } from "@/lib/services/catalog";
 import { priceFor } from "@/lib/services/pricing";
+import { whatsappLink } from "@/lib/store-config";
 import type { Shop } from "@/lib/shop";
 import { ProductCard } from "./product-card";
 import { ProductImage } from "./product-image";
@@ -86,6 +87,7 @@ export function Listing({
   const scoped = filterGroups(pool ?? shop.groups, { ...scope, q: f.q }, shop.stock, shop.priceOf);
   const fc = facets(scoped);
   const results = filterGroups(pool ?? shop.groups, f, shop.stock, shop.priceOf);
+  const fixed = spellingFix(f.q, pool ?? shop.groups);
   const page = Math.max(1, Number(one(sp.page)) || 1);
   const shown = results.slice(0, page * PAGE_SIZE);
   const chosen = (k: string, v: string) => list(sp[k]).includes(v);
@@ -231,10 +233,14 @@ export function Listing({
               ))}
             </span>
           </div>
+          {fixed && results.length > 0 && (
+            <p className="text-sm mb-6 -mt-4" role="status">Showing results for <span className="font-medium">{fixed}</span>.</p>
+          )}
           {shown.length === 0 ? (
             <p className="text-muted py-16">
-              Nothing matches these filters. <Link href={base} className="underline">Clear filters</Link>, or{" "}
+              {f.q ? <>No products match &ldquo;{f.q}&rdquo;{Object.keys(sp).length > 1 ? " with these filters" : ""}. Try a shorter word, a product code, or </> : <>Nothing matches these filters. <Link href={base} className="underline">Clear filters</Link>, or{" "}</>}
               <Link href={`/enquiry${f.q ? `?q=${encodeURIComponent(f.q)}` : ""}`} className="underline text-bronze">ask us to find it for you</Link>.
+              {f.q && <> You can also <a href={whatsappLink(`Hello, I'm looking for: ${f.q}`)} target="_blank" rel="noreferrer" className="underline">ask on WhatsApp</a>.</>}
             </p>
           ) : (
             <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-4 sm:gap-x-6 gap-y-14">

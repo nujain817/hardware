@@ -3,6 +3,11 @@ import { revalidatePath } from "next/cache";
 import { getUser, isAdmin } from "@/lib/auth";
 import { repo } from "@/lib/data";
 import { diffCatalog, mergeCatalog, MENU, parseWorkbook, rowsToCatalog } from "@/lib/services/import";
+import { availableStock } from "@/lib/services/stock";
+import { alertsToSend } from "@/lib/services/stock-alerts";
+import { displayName, withSlugs } from "@/lib/services/catalog";
+import { sendBackInStockEmail } from "@/lib/adapters/email";
+import type { StockMap } from "@/lib/types";
 
 const MAX_BYTES = 15 * 1024 * 1024;
 
@@ -40,5 +45,27 @@ export async function POST(req: Request) {
   for (const p of next.products) settings.categories[p.category] ??= { menu: MENU[p.category] ?? p.menu, hidden: false };
   await repo.saveSettings(settings);
   revalidatePath("/", "layout");
-  return NextResponse.json(summary);
+  const notified = await sendBackInStock(merged.stock).catch((e) => {
+    console.error("[import] back-in-stock emails failed", e);
+    return 0;
+  });
+  return NextResponse.json({ ...summary, notified });
+}
+
+/** Emails everyone who asked to be told when a product came back, now that it has. */
+async function sendBackInStock(excel: StockMap): Promise<number> {
+  const [enquiries, open, { products }] = await Promise.all([repo.listEnquiries(), repo.listOpenOrders(), repo.getCatalog()]);
+  const stock = availableStock(excel, open);
+  const byCode = new Map(withSlugs(products).products.map((p) => [p.code, p]));
+  let sent = 0;
+  for (const e of alertsToSend(enquiries, stock)) {
+    const p = byCode.get(e.code!);
+    if (!p) continue;
+    const ok = await sendBackInStockEmail(e, { name: `${p.brand} ${displayName(p.name)}`, finish: p.finish, slug: p.slug });
+    if (!ok) continue;
+    const at = new Date().toISOString();
+    await repo.updateEnquiry(e.id, { status: "contacted", notifiedAt: at, note: [e.note, `Back-in-stock email sent ${at.slice(0, 10)}.`].filter(Boolean).join(" ") });
+    sent++;
+  }
+  return sent;
 }

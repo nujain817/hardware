@@ -176,7 +176,7 @@ export default async function ProductPage({ params }: Props) {
           )}
 
           <p className={`text-sm ${TONE[s.tone]}`}>{s.text}</p>
-          <BuyBox code={p.code} max={left} />
+          <BuyBox code={p.code} max={left} name={`${p.brand} ${displayName(p.name)} (${p.finish})`} />
           <PinCheck code={p.code} />
           <ul className="grid grid-cols-3 gap-3 border-y border-line py-5 text-[12px] text-muted text-center">
             {[

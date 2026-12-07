@@ -23,7 +23,7 @@ export default async function AdminEnquiries({ searchParams }: Props) {
           </Link>
         ))}
       </div>
-      <p className="text-sm text-muted mb-8">Customers who couldn&apos;t find a product. Reply by phone or WhatsApp, then mark each one contacted or closed.</p>
+      <p className="text-sm text-muted mb-8">Customers who couldn&apos;t find a product, and &ldquo;Notify me&rdquo; requests for out-of-stock products. Reply by phone or WhatsApp, then mark each one contacted or closed. Notify me requests are emailed automatically when a daily Excel upload brings the product back in stock.</p>
       {shown.length === 0 ? (
         <p className="text-muted">No enquiries here.</p>
       ) : (
@@ -36,6 +36,7 @@ export default async function AdminEnquiries({ searchParams }: Props) {
                   <p className="text-xs text-muted mb-2">
                     {e.number} · {new Date(e.createdAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}
                     {e.source && <> · from {e.source}</>}
+                    {e.kind === "notify" && <> · <span className="text-bronze">Notify me request{e.notifiedAt ? ", emailed when back" : ", waiting for stock"}</span></>}
                   </p>
                   <p className="font-display text-2xl leading-snug">{e.lookingFor}</p>
                   <dl className="grid grid-cols-[110px_1fr] gap-y-1.5 text-sm mt-4">

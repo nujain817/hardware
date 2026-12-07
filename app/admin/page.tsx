@@ -4,6 +4,7 @@ import { repo, ORDER_STATUSES } from "@/lib/data/exports";
 import { formatINR } from "@/lib/services/pricing";
 import { STATUS_LABEL } from "@/lib/order-status";
 import { setOrderStatus } from "./actions";
+import { refundDue } from "@/lib/services/order-updates";
 
 type Props = { searchParams: Promise<{ status?: string }> };
 
@@ -23,7 +24,7 @@ export default async function AdminOrders({ searchParams }: Props) {
           </Link>
         ))}
       </div>
-      <p className="text-sm text-muted mb-6">{open} orders waiting to be dispatched. Their items are held back from the stock shown on the website.</p>
+      <p className="text-sm text-muted mb-6">Open an order to add courier tracking, record a refund or see its history. Changing a status here emails the customer at packed, dispatched, delivered and cancelled. {open} orders waiting to be dispatched. Their items are held back from the stock shown on the website.</p>
       {orders.length === 0 ? (
         <p className="text-muted">No orders here yet.</p>
       ) : (
@@ -35,11 +36,11 @@ export default async function AdminOrders({ searchParams }: Props) {
             <tbody className="divide-y divide-line">
               {orders.map((o) => (
                 <tr key={o.id} className="align-top">
-                  <td className="py-3"><Link href={`/account/orders/${o.id}`} className="underline">{o.number}</Link><br /><span className="text-muted">{new Date(o.createdAt).toLocaleString("en-IN", { dateStyle: "short", timeStyle: "short" })}</span></td>
+                  <td className="py-3"><Link href={`/admin/orders/${o.id}`} className="underline">{o.number}</Link><br /><span className="text-muted">{new Date(o.createdAt).toLocaleString("en-IN", { dateStyle: "short", timeStyle: "short" })}</span></td>
                   <td>{o.customer.name}<br /><span className="text-muted">{o.customer.phone} · {o.address.pin}</span></td>
                   <td>{o.lines.map((l) => <div key={l.code}>{l.qty} × {l.code}</div>)}</td>
                   <td>{formatINR(o.total)}</td>
-                  <td>{o.payment === "cod" ? "COD" : "Online"}{o.paid ? " · paid" : ""}</td>
+                  <td>{o.payment === "cod" ? "COD" : "Online"}{o.paid ? " · paid" : ""}{refundDue(o) > 0 && <><br /><span className="text-sale">Refund due</span></>}{o.refund && <><br /><span className="text-muted">Refunded</span></>}</td>
                   <td>
                     <form action={setOrderStatus} className="flex gap-2">
                       <input type="hidden" name="id" value={o.id} />

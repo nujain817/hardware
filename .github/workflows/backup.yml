@@ -1,0 +1,30 @@
+# Daily copy of the store's data, kept for 30 days under Actions → Daily backup → the run → Artifacts.
+# Needs two repository secrets (Settings → Secrets and variables → Actions):
+#   NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SECRET_KEY. Without them the run does nothing.
+name: Daily backup
+on:
+  schedule:
+    - cron: "30 20 * * *" # 2:00 AM India time
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run db:backup
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('backups/*.json') != ''
+        with:
+          name: store-backup
+          path: backups/*.json
+          retention-days: 30

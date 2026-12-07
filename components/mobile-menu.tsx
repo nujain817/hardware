@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { SearchBox } from "./search-box";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -58,11 +59,7 @@ export function MobileMenu({ menus, signedIn, storeName, whatsapp }: Props) {
           </div>
 
           <div className="flex-1 overflow-y-auto">
-            <form action="/search" onSubmit={close} className="mx-5 mt-5 flex items-center gap-2.5 border-b border-line focus-within:border-ink">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" className="text-muted shrink-0" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
-              <label htmlFor="mq" className="sr-only">Search</label>
-              <input id="mq" name="q" placeholder="Search products or codes" tabIndex={open ? 0 : -1} className="bg-transparent py-2.5 text-[15px] outline-none w-full placeholder:text-muted" />
-            </form>
+            <SearchBox id="mq" fullWidth onNavigate={close} tabIndex={open ? 0 : -1} className="mx-5 mt-5 flex items-center gap-2.5 border-b border-line focus-within:border-ink" inputClassName="bg-transparent py-2.5 text-[15px] outline-none w-full placeholder:text-muted" />
 
             <p className="eyebrow !text-[10px] text-bronze px-5 pt-7 pb-2">Shop</p>
             <ul>
