@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { BUY_NOTE } from "@/lib/store-config";
 import type { Metadata } from "next";
 import { loadShop } from "@/lib/shop";
 import { FINISH_SWATCH, slugify } from "@/lib/services/catalog";
@@ -19,7 +20,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const brands = topBrands(pool.map((g) => g.lead));
   const meta = pageMeta({
     title: `${label(name)} Fittings${brands ? `: ${brands}` : ""}`,
-    description: `${pool.length.toLocaleString("en-IN")} ${label(name).toLowerCase()} showers, basin mixers, kitchen faucets and accessories${brands ? ` from ${brands}` : ""}, so a whole room can match. MRP incl. GST, cash on delivery.`,
+    description: `${pool.length.toLocaleString("en-IN")} ${label(name).toLowerCase()} showers, basin mixers, kitchen faucets and accessories${brands ? ` from ${brands}` : ""}, so a whole room can match. MRP incl. GST, ${BUY_NOTE}.`,
     path: `/finish/${family}`,
   });
   if (!onlyParams(sp, [])) meta.robots = { index: false, follow: true };

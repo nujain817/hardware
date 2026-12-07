@@ -1,4 +1,5 @@
 import type { Product, Settings, StockMap } from "../types.ts";
+import { matchesPrepared, prepareQuery, relevance } from "./search.ts";
 
 export type ProductGroup = {
   id: string;
@@ -46,13 +47,16 @@ export type Filters = {
   sort?: "featured" | "price-asc" | "price-desc" | "newest" | "name";
 };
 
-function matchesQuery(p: Product, q: string): boolean {
-  const hay = `${p.name} ${p.code} ${p.brand} ${p.series ?? ""} ${p.subCategory} ${p.finish}`.toLowerCase();
-  return q
-    .toLowerCase()
-    .split(/\s+/)
-    .filter(Boolean)
-    .every((w) => hay.includes(w));
+/** The fixed spelling of a search, e.g. "toilet" for "tiolet", or undefined when nothing was fixed. */
+export function spellingFix(q: string | undefined, groups: ProductGroup[]): string | undefined {
+  return q ? prepareQuery(q, productsOf(groups)).correctedText : undefined;
+}
+
+const productsCache = new WeakMap<ProductGroup[], Product[]>();
+function productsOf(groups: ProductGroup[]): Product[] {
+  let p = productsCache.get(groups);
+  if (!p) productsCache.set(groups, (p = groups.flatMap((g) => g.variants)));
+  return p;
 }
 
 /** dd/mm/yyyy or m/d/yyyy strings from the sheet → sortable number. Unknown → 0. */
@@ -68,6 +72,7 @@ export function filterGroups(
   priceOf: (p: Product) => number,
 ): ProductGroup[] {
   const tierRank = { Luxury: 0, Premium: 1, Popular: 2 } as const;
+  const pq = f.q ? prepareQuery(f.q, productsOf(groups)) : null;
   const out = groups.filter((g) => {
     const p = g.lead;
     if (f.menu && p.menu !== f.menu) return false;
@@ -79,7 +84,7 @@ export function filterGroups(
     if (f.min != null && price < f.min) return false;
     if (f.max != null && price > f.max) return false;
     if (f.inStock && !g.variants.some((v) => (stock[v.code] ?? 0) > 0)) return false;
-    if (f.q && !g.variants.some((v) => matchesQuery(v, f.q!))) return false;
+    if (pq && !g.variants.some((v) => matchesPrepared(v, pq))) return false;
     return true;
   });
   const by = f.sort ?? "featured";
@@ -93,7 +98,13 @@ export function filterGroups(
     newest: (a, b) => dateKey(b.lead.createdAt) - dateKey(a.lead.createdAt),
     name: (a, b) => a.lead.name.localeCompare(b.lead.name),
   };
-  return out.sort(cmp[by] ?? cmp.featured);
+  const order = cmp[by] ?? cmp.featured;
+  // A search with the default order puts the best matches first.
+  if (pq && by === "featured") {
+    const score = new Map(out.map((g) => [g.id, Math.max(...g.variants.map((v) => relevance(v, pq)))]));
+    return out.sort((a, b) => score.get(b.id)! - score.get(a.id)! || order(a, b));
+  }
+  return out.sort(order);
 }
 
 export type Facet = { value: string; count: number };

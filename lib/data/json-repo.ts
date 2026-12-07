@@ -13,7 +13,9 @@ type State = { products: Product[]; stock: StockMap; settings: Settings; orders:
 const DATA = path.join(process.cwd(), "data");
 const SAVE = path.join(process.cwd(), ".data", "store.json");
 
-let state: Promise<State> | null = null;
+// Kept on globalThis: Next.js can load this file more than once (pages, API routes and form
+// actions are bundled separately), and every copy must share the same preview data.
+const shared = globalThis as typeof globalThis & { __previewStore?: Promise<State> };
 
 async function load(): Promise<State> {
   try {
@@ -39,7 +41,7 @@ async function persist(s: State) {
   }
 }
 
-const get = () => (state ??= load());
+const get = () => (shared.__previewStore ??= load());
 const clone = <T,>(v: T): T => structuredClone(v);
 
 export const jsonRepo: Repo = {

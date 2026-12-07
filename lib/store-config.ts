@@ -33,6 +33,17 @@ export const STORE = {
   googleSiteVerification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || "",
 };
 
+/**
+ * How customers buy. "quote" (default): the bag becomes a quote request that arrives as a lead,
+ * with no online payment or checkout. "cod": the bag goes to checkout with cash on delivery.
+ * Set NEXT_PUBLIC_ORDERING=cod in Netlify to switch online orders back on.
+ */
+export const ORDERING: "quote" | "cod" = process.env.NEXT_PUBLIC_ORDERING === "cod" ? "cod" : "quote";
+export const QUOTE_MODE = ORDERING === "quote";
+
+/** The short promise used in page descriptions for Google. */
+export const BUY_NOTE = QUOTE_MODE ? "free quote including delivery" : "cash on delivery";
+
 /** True for a value still waiting for the owner, like "[City]". */
 export function isPlaceholder(v: string | null | undefined): boolean {
   return !v || /^\[.*\]$/.test(v.trim());
@@ -41,4 +52,9 @@ export function isPlaceholder(v: string | null | undefined): boolean {
 /** Click-to-chat link that opens WhatsApp with the message typed in, ready to send. Free; no API needed. */
 export function whatsappLink(text: string, number = STORE.whatsapp): string {
   return `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
+}
+
+/** The WhatsApp number written for people, e.g. +91 98183 52027. */
+export function whatsappDisplay(number = STORE.whatsapp): string {
+  return `+${number.replace(/^91(\d{5})(\d{5})$/, "91 $1 $2")}`;
 }

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { pageMeta } from "@/lib/seo";
 import { EnquiryForm } from "@/components/enquiry-form";
 import { Stone } from "@/components/stone";
-import { STORE } from "@/lib/store-config";
+import { STORE, QUOTE_MODE } from "@/lib/store-config";
 import { isLive } from "@/lib/data";
 
 export const metadata = pageMeta({
@@ -44,7 +44,7 @@ export default async function EnquiryPage({ searchParams }: Props) {
           {[
             ["1", "Tell us the piece", "A name, code, photo link or even a rough description is enough."],
             ["2", "We check with the brand", "Availability, lead time and best price, usually within a day."],
-            ["3", "We call you back", "Order online, pay on delivery, or collect from the showroom."],
+            ["3", "We call you back", QUOTE_MODE ? "With the price, delivery cost and timing. Collect from the showroom or have it delivered." : "Order online, pay on delivery, or collect from the showroom."],
           ].map(([n, t, d]) => (
             <div key={n} className="flex gap-4">
               <span className="font-display text-3xl text-bronze leading-none">{n}</span>

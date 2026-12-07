@@ -3,10 +3,13 @@ import { getUser } from "@/lib/auth";
 import { razorpayEnabled } from "@/lib/adapters/razorpay";
 import { isLive } from "@/lib/data";
 import { CheckoutForm } from "@/components/checkout-form";
+import { QUOTE_MODE } from "@/lib/store-config";
 
 export const metadata = { title: "Checkout", robots: { index: false } };
 
 export default async function CheckoutPage() {
+  // Quote mode: no online orders. The bag is where quotes are requested.
+  if (QUOTE_MODE) redirect("/cart");
   const user = await getUser();
   if (!user) redirect("/login?next=/checkout");
   return (

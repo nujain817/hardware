@@ -4,7 +4,9 @@ import { revalidatePath } from "next/cache";
 import { randomUUID } from "node:crypto";
 import { requireAdmin } from "@/lib/admin-guard";
 import { repo, ORDER_STATUSES } from "@/lib/data/exports";
-import type { DiscountRule, EnquiryStatus, OrderStatus } from "@/lib/types";
+import type { DiscountRule, EnquiryStatus, OrderStatus, OrderTracking } from "@/lib/types";
+import { cleanRefund, cleanTracking, NOTIFY_ON, statusChange } from "@/lib/services/order-updates";
+import { sendRefundEmail, sendStatusEmail } from "@/lib/adapters/email";
 import { ENQUIRY_STATUSES } from "@/lib/services/enquiry";
 
 const num = (v: FormDataEntryValue | null) => {
@@ -12,17 +14,59 @@ const num = (v: FormDataEntryValue | null) => {
   return Number.isFinite(n) && n >= 0 ? n : 0;
 };
 
-export async function setOrderStatus(form: FormData) {
+export type OrderActionState = { ok?: string; error?: string };
+
+/** Saves a new status (and courier details), records it in the order's history and emails the customer. */
+export async function updateOrderStatus(prev: OrderActionState, form: FormData): Promise<OrderActionState> {
   await requireAdmin();
   const status = String(form.get("status")) as OrderStatus;
-  if (!ORDER_STATUSES.includes(status)) return;
-  const patch: { status: OrderStatus; paid?: boolean } = { status };
-  // Cash on delivery is collected on delivery.
+  if (!ORDER_STATUSES.includes(status)) return { error: "Choose a status." };
   const order = await repo.getOrder(String(form.get("id")));
-  if (!order) return;
-  if (status === "delivered" && order.payment === "cod") patch.paid = true;
-  await repo.updateOrder(order.id, patch);
+  if (!order) return { error: "Order not found." };
+  let tracking: OrderTracking | undefined;
+  if (form.has("courier")) {
+    const t = cleanTracking({ courier: String(form.get("courier") ?? ""), number: String(form.get("trackingNumber") ?? ""), url: String(form.get("trackingUrl") ?? "") });
+    if (t && "error" in t) return { error: t.error };
+    tracking = t;
+  }
+  const change = statusChange(order, status, {
+    by: "store",
+    now: new Date(),
+    reason: String(form.get("reason") ?? ""),
+    ...(form.has("courier") ? { tracking } : {}),
+  });
+  if ("error" in change) return { error: change.error };
+  const updated = await repo.updateOrder(order.id, change.patch);
+  // The list page's quick form has no checkbox: it always emails.
+  const notify = !form.has("notifyShown") || form.get("notify") === "on";
+  let emailed = false;
+  if (updated && change.changed && notify && NOTIFY_ON.includes(status)) {
+    await sendStatusEmail(updated).catch(() => {});
+    emailed = true;
+  }
   revalidatePath("/admin");
+  revalidatePath(`/admin/orders/${order.id}`);
+  revalidatePath("/", "layout");
+  return { ok: change.changed ? `Saved as ${status}.${emailed ? " The customer has been emailed." : ""}` : "Saved." };
+}
+
+/** Quick status change from the orders list. */
+export async function setOrderStatus(form: FormData): Promise<void> {
+  await updateOrderStatus({}, form);
+}
+
+/** Records a refund paid to the customer (Razorpay dashboard, UPI or bank transfer). */
+export async function recordRefund(prev: OrderActionState, form: FormData): Promise<OrderActionState> {
+  await requireAdmin();
+  const order = await repo.getOrder(String(form.get("id")));
+  if (!order) return { error: "Order not found." };
+  const r = cleanRefund({ amount: String(form.get("amount") ?? ""), method: String(form.get("method") ?? ""), reference: String(form.get("reference") ?? "") }, new Date(), order.total);
+  if ("error" in r) return { error: r.error };
+  const updated = await repo.updateOrder(order.id, { refund: r.refund });
+  if (updated && form.get("notify") === "on") await sendRefundEmail(updated).catch(() => {});
+  revalidatePath(`/admin/orders/${order.id}`);
+  revalidatePath("/admin");
+  return { ok: "Refund recorded." };
 }
 
 export async function addDiscount(form: FormData) {

@@ -94,7 +94,21 @@ export type Order = {
   subtotal: number;
   deliveryTotal: number;
   total: number;
+  /** Courier and tracking number, added by the store when the order is dispatched. */
+  tracking?: OrderTracking;
+  /** Every status change, oldest first. Older orders may not have it. */
+  history?: OrderEvent[];
+  /** Why the order was cancelled, and by whom. */
+  cancellation?: { by: "customer" | "store"; reason: string; at: string };
+  /** Money returned to the customer (online payments). */
+  refund?: OrderRefund;
 };
+
+export type OrderTracking = { courier: string; number: string; url?: string };
+export type OrderEvent = { status: OrderStatus; at: string; by: "customer" | "store" | "system"; note?: string };
+export type OrderRefund = { amount: number; method: string; reference: string; at: string };
+
+export type QuoteLine = { code: string; name: string; brand: string; finish: string; qty: number; mrp: number; price: number; inStock: boolean };
 
 export type EnquiryStatus = "new" | "contacted" | "closed";
 
@@ -116,4 +130,16 @@ export type Enquiry = {
   source: string;
   /** Owner's private note. */
   note: string;
+  /** "notify": asked to be told when an out-of-stock product is back. "quote": sent their bag for a price quote. */
+  kind?: "enquiry" | "notify" | "quote";
+  /** For "quote": the products asked for, priced when the request was sent. */
+  items?: QuoteLine[];
+  /** For "quote": delivery PIN code and the total at the prices shown on the site (incl. GST, before delivery). */
+  pin?: string;
+  estimate?: number;
+  /** How the customer would like to hear back. */
+  contactBy?: "call" | "whatsapp" | "email";
+  /** For "notify": the product code, and when the back-in-stock email went out. */
+  code?: string;
+  notifiedAt?: string;
 };

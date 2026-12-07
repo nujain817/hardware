@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import { SearchBox } from "@/components/search-box";
+import { Analytics } from "@/components/analytics";
 import "@fontsource/cormorant-garamond/400.css";
 import "@fontsource/cormorant-garamond/400-italic.css";
 import "@fontsource/cormorant-garamond/500.css";
@@ -16,14 +18,14 @@ import { Logo } from "@/components/logo";
 import { loadShop } from "@/lib/shop";
 import { getUser } from "@/lib/auth";
 import { isLive } from "@/lib/data";
-import { STORE } from "@/lib/store-config";
+import { BUY_NOTE, isPlaceholder, QUOTE_MODE, STORE, whatsappDisplay } from "@/lib/store-config";
 import { SITE_URL } from "@/lib/seo";
 import { slugify } from "@/lib/services/catalog";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: `${STORE.name} · ${STORE.tagline}`, template: `%s | ${STORE.name}` },
-  description: `${STORE.description} ${STORE.categories.join(" · ")}. Kohler, Brizo, Delta, Duravit and more at MRP incl. GST.`,
+  description: `${STORE.description} ${STORE.categories.join(" · ")}. Kohler, Brizo, Delta, Duravit and more at MRP incl. GST, ${BUY_NOTE}.`,
   applicationName: STORE.name,
   openGraph: { siteName: STORE.name, locale: "en_IN", type: "website", images: [{ url: "/og/store", width: 1200, height: 630 }] },
   twitter: { card: "summary_large_image" },
@@ -38,15 +40,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en-IN">
       <body className="min-h-screen flex flex-col">
+        <Analytics />
         {isLive && <AuthHashForward />}
         <CartProvider>
           {!isLive && (
             <div className="bg-bronze text-cream text-center text-xs py-1.5 px-4">
-              Preview: sample stock, test payments and demo sign-in. Nothing here is a real order.
+              Preview: sample stock and demo sign-in. Nothing here is a real order or quote.
             </div>
           )}
           <div className="bg-ink text-[#d9d3c9] text-center text-[10px] sm:text-[11px] tracking-[0.22em] uppercase py-2.5 px-4">
-            Store pickup <span className="text-gold mx-2">·</span> Cash on delivery <span className="text-gold mx-2">·</span> GST invoice on every order
+            {QUOTE_MODE ? <>Free quotes <span className="text-gold mx-2">·</span> Genuine brands <span className="text-gold mx-2">·</span> GST invoice</> : <>Store pickup <span className="text-gold mx-2">·</span> Cash on delivery <span className="text-gold mx-2">·</span> GST invoice on every order</>}
           </div>
           <div className="sticky top-0 z-40 bg-cream/90 backdrop-blur-md border-b border-line">
             <header className="mx-auto w-full max-w-[1360px] px-4 sm:px-8 py-4 sm:py-6 grid grid-cols-[1fr_auto_1fr] items-center gap-3 md:gap-4">
@@ -58,16 +61,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   whatsapp={STORE.whatsapp}
                 />
               </div>
-              <form action="/search" className="hidden md:flex items-center gap-2.5 border-b border-line focus-within:border-ink transition-colors max-w-[260px]">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" className="text-muted shrink-0" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
-                <label htmlFor="q" className="sr-only">Search</label>
-                <input id="q" name="q" placeholder="Search products or codes" className="bg-transparent py-2 text-sm outline-none w-full placeholder:text-muted" />
-              </form>
+              <SearchBox id="q" className="hidden md:flex items-center gap-2.5 border-b border-line focus-within:border-ink transition-colors max-w-[260px]" inputClassName="bg-transparent py-2 text-sm outline-none w-full placeholder:text-muted" />
               <Link href="/" className="flex justify-center whitespace-nowrap hover:text-ink">
                 <Logo size="md" />
               </Link>
               <nav aria-label="Account" className="flex justify-end items-center gap-3 sm:gap-6 eyebrow !text-[10px] sm:!text-[11px] !tracking-[0.12em] sm:!tracking-[0.2em] whitespace-nowrap">
-                <Link href={user ? "/account" : "/login"} className="link-line hidden md:inline">{user ? "Account" : "Sign in"}</Link>
+                {/* Quote mode needs no customer accounts: only show the link to someone already signed in (the owner). */}
+                {(user || !QUOTE_MODE) && <Link href={user ? "/account" : "/login"} className="link-line hidden md:inline">{user ? "Account" : "Sign in"}</Link>}
                 <CartLink />
               </nav>
             </header>
@@ -91,9 +91,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <div>
                 <div className="mb-6"><Logo tone="cream" size="lg" /></div>
                 <p className="leading-6 mb-3 max-w-[300px]">{STORE.description}</p>
-                <p>{STORE.address}</p>
-                <p>{STORE.phone} · {STORE.email}</p>
-                <p>GSTIN {STORE.gstin}</p>
+                {/* Details still in [brackets] are waiting for the owner and are left out. */}
+                {!isPlaceholder(STORE.address) && <p>{STORE.address}</p>}
+                {[STORE.phone, STORE.email].some((v) => !isPlaceholder(v)) && <p>{[STORE.phone, STORE.email].filter((v) => !isPlaceholder(v)).join(" · ")}</p>}
+                {STORE.whatsapp && <p><a href={`https://wa.me/${STORE.whatsapp}`} className="hover:text-gold">WhatsApp {whatsappDisplay()}</a></p>}
+                {!isPlaceholder(STORE.gstin) && <p>GSTIN {STORE.gstin}</p>}
               </div>
               <div>
                 <p className="eyebrow text-cream !text-[11px] mb-2">Shop</p>
@@ -105,7 +107,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <p className="eyebrow text-cream !text-[11px] mb-2">Client care</p>
                 <Link href="/info/shipping" className="block hover:text-gold">Delivery &amp; pickup</Link>
                 <Link href="/info/returns" className="block hover:text-gold">Returns &amp; cancellation</Link>
-                <Link href="/account" className="block hover:text-gold">Track your order</Link>
+                {QUOTE_MODE ? <Link href="/cart" className="block hover:text-gold">Your quote list</Link> : <Link href="/account" className="block hover:text-gold">Track your order</Link>}
                 <Link href="/enquiry" className="block hover:text-gold">Can&apos;t find a product?</Link>
                 <Link href="/info/contact" className="block hover:text-gold">Contact us</Link>
               </div>
@@ -125,7 +127,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <div className="border-t border-[#3f3832]">
               <div className="mx-auto max-w-[1360px] px-4 sm:px-8 py-6 flex flex-wrap justify-between gap-3 text-xs text-[#9b9184]">
                 <span>© {new Date().getFullYear()} {STORE.name}. All prices are MRP, inclusive of GST.</span>
-                <span className="tracking-[0.2em] uppercase">UPI · Cards · Net banking · Cash on delivery</span>
+                <span className="tracking-[0.2em] uppercase">{QUOTE_MODE ? "Prices shown are MRP. Ask us for your best price." : "Cash on delivery"}</span>
               </div>
             </div>
           </footer>

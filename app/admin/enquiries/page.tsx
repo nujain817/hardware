@@ -3,29 +3,42 @@ import Link from "next/link";
 import { repo } from "@/lib/data/exports";
 import { ENQUIRY_STATUSES } from "@/lib/services/enquiry";
 import { whatsappLink } from "@/lib/store-config";
+import { formatINR } from "@/lib/services/pricing";
 import { updateEnquiry } from "../actions";
 
 const LABEL = { new: "New", contacted: "Contacted", closed: "Closed" } as const;
 
-type Props = { searchParams: Promise<{ status?: string }> };
+type Props = { searchParams: Promise<{ status?: string; type?: string }> };
+
+const TYPES = [["all", "All types"], ["quote", "Quote requests"], ["enquiry", "Product enquiries"], ["notify", "Notify me"]] as const;
+const kindOf = (e: { kind?: string }) => e.kind ?? "enquiry";
 
 export default async function AdminEnquiries({ searchParams }: Props) {
   await requireAdmin();
-  const { status = "new" } = await searchParams;
-  const all = await repo.listEnquiries();
+  const { status = "new", type = "all" } = await searchParams;
+  const everything = await repo.listEnquiries();
+  const all = type === "all" ? everything : everything.filter((e) => kindOf(e) === type);
   const shown = status === "all" ? all : all.filter((e) => e.status === status);
+  const q = (k: string, v: string) => `/admin/enquiries?${new URLSearchParams({ status, type, [k]: v })}`;
   return (
     <div>
+      <div className="flex flex-wrap gap-4 mb-3 text-sm">
+        {TYPES.map(([t, label]) => (
+          <Link key={t} href={q("type", t)} className={type === t ? "font-medium text-bronze" : ""}>
+            {label} ({t === "all" ? everything.length : everything.filter((e) => kindOf(e) === t).length})
+          </Link>
+        ))}
+      </div>
       <div className="flex flex-wrap gap-4 mb-6 text-sm">
         {[...ENQUIRY_STATUSES, "all" as const].map((s) => (
-          <Link key={s} href={`/admin/enquiries?status=${s}`} className={status === s ? "font-medium text-bronze" : ""}>
+          <Link key={s} href={q("status", s)} className={status === s ? "font-medium text-bronze" : ""}>
             {s === "all" ? "All" : LABEL[s]} ({s === "all" ? all.length : all.filter((e) => e.status === s).length})
           </Link>
         ))}
       </div>
-      <p className="text-sm text-muted mb-8">Customers who couldn&apos;t find a product. Reply by phone or WhatsApp, then mark each one contacted or closed.</p>
+      <p className="text-sm text-muted mb-8">Every lead from the website: quote requests sent from the quote list, customers who couldn&apos;t find a product, and &ldquo;Notify me&rdquo; requests for out-of-stock products. Reply by phone or WhatsApp, then mark each one contacted or closed. Notify me requests are emailed automatically when a daily Excel upload brings the product back in stock.</p>
       {shown.length === 0 ? (
-        <p className="text-muted">No enquiries here.</p>
+        <p className="text-muted">No leads here.</p>
       ) : (
         <ul className="space-y-5">
           {shown.map((e) => {
@@ -36,20 +49,38 @@ export default async function AdminEnquiries({ searchParams }: Props) {
                   <p className="text-xs text-muted mb-2">
                     {e.number} · {new Date(e.createdAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}
                     {e.source && <> · from {e.source}</>}
+                    {e.kind === "notify" && <> · <span className="text-bronze">Notify me request{e.notifiedAt ? ", emailed when back" : ", waiting for stock"}</span></>}
                   </p>
                   <p className="font-display text-2xl leading-snug">{e.lookingFor}</p>
                   <dl className="grid grid-cols-[110px_1fr] gap-y-1.5 text-sm mt-4">
                     {e.brand && (<><dt className="text-muted">Brand</dt><dd>{e.brand}</dd></>)}
-                    {e.quantity && (<><dt className="text-muted">Quantity</dt><dd>{e.quantity}</dd></>)}
+                    {e.quantity && !e.items && (<><dt className="text-muted">Quantity</dt><dd>{e.quantity}</dd></>)}
+                    {e.pin && (<><dt className="text-muted">Delivery PIN</dt><dd>{e.pin}</dd></>)}
+                    {e.contactBy && (<><dt className="text-muted">Reply by</dt><dd>{{ call: "Phone call", whatsapp: "WhatsApp", email: "Email" }[e.contactBy]}</dd></>)}
                     {e.details && (<><dt className="text-muted">Details</dt><dd className="whitespace-pre-line">{e.details}</dd></>)}
                     <dt className="text-muted">Customer</dt><dd>{e.name}{e.city ? `, ${e.city}` : ""}</dd>
                     <dt className="text-muted">Contact</dt>
                     <dd className="flex flex-wrap gap-x-4 gap-y-1">
                       <a href={`tel:${e.phone}`} className="underline">{e.phone}</a>
-                      <a href={whatsappLink(`Hello ${e.name}, about your enquiry for "${e.lookingFor}":`, phone)} target="_blank" rel="noopener" className="underline text-[#1f6f4a]">WhatsApp</a>
+                      <a href={whatsappLink(e.kind === "quote" ? `Hello ${e.name}, thank you for your quote request ${e.number}. ` : `Hello ${e.name}, about your enquiry for "${e.lookingFor}":`, phone)} target="_blank" rel="noopener" className="underline text-[#1f6f4a]">WhatsApp</a>
                       {e.email && <a href={`mailto:${e.email}`} className="underline">{e.email}</a>}
                     </dd>
                   </dl>
+                  {e.items && e.items.length > 0 && (
+                    <table className="w-full text-sm mt-5 border-t border-line">
+                      <thead className="text-left text-muted"><tr><th className="py-2 font-normal">Product</th><th className="font-normal text-center">Qty</th><th className="font-normal text-right">At website price</th></tr></thead>
+                      <tbody className="divide-y divide-line">
+                        {e.items.map((i) => (
+                          <tr key={i.code}>
+                            <td className="py-2">{i.brand} {i.name}<br /><span className="text-muted">{i.finish} · {i.code}{i.inStock ? " · in stock" : " · to order in"}</span></td>
+                            <td className="text-center">{i.qty}</td>
+                            <td className="text-right">{formatINR(i.price * i.qty)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                      <tfoot className="border-t border-line font-medium"><tr><td className="pt-2" colSpan={2}>Total incl. GST, before delivery</td><td className="pt-2 text-right">{formatINR(e.estimate ?? 0)}</td></tr></tfoot>
+                    </table>
+                  )}
                 </div>
                 <form action={updateEnquiry} className="flex flex-col gap-3 text-sm">
                   <input type="hidden" name="id" value={e.id} />

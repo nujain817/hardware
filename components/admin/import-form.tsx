@@ -9,6 +9,8 @@ type Summary = {
   stockChanged: { code: string; name: string; from: number; to: number }[];
   priceChanged: { code: string; name: string; from: number; to: number }[];
   unchanged: number;
+  /** After applying: customers emailed that their product is back in stock. */
+  notified?: number;
 };
 
 export function ImportForm() {
@@ -96,7 +98,7 @@ export function ImportForm() {
         <div className="bg-sand border border-line p-6">
           <p className="mb-4">
             {done ? "Applied. " : ""}
-            <b>{summary.total}</b> products in the file: <b>{summary.added.length}</b> new, <b>{summary.removed.length}</b> removed, <b>{summary.stockChanged.length}</b> stock changes, <b>{summary.priceChanged.length}</b> price changes, {summary.unchanged} unchanged.
+            <b>{summary.total}</b> products in the file: <b>{summary.added.length}</b> new, <b>{summary.removed.length}</b> removed, <b>{summary.stockChanged.length}</b> stock changes, <b>{summary.priceChanged.length}</b> price changes, {summary.unchanged} unchanged.{done && summary.notified ? ` ${summary.notified} customers were emailed that their product is back in stock.` : ""}
           </p>
           <List title="New products" rows={summary.added} render={(r: { code: string; name: string }) => `${r.code} · ${r.name}`} />
           <List title="Removed (will be hidden)" rows={summary.removed} render={(r: { code: string; name: string }) => `${r.code} · ${r.name}`} />
