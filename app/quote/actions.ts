@@ -8,6 +8,7 @@ import { displayName } from "@/lib/services/catalog";
 import { loadShop } from "@/lib/shop";
 import { tooMany } from "@/lib/rate-limit";
 import { sendQuoteEmails } from "@/lib/adapters/email";
+import { sendLeadWhatsApp } from "@/lib/adapters/whatsapp";
 import type { CartLine } from "@/lib/types";
 
 export type QuoteState = { ok?: string; errors?: string[]; values?: Record<string, string> };
@@ -43,6 +44,6 @@ export async function requestQuote(prev: QuoteState, form: FormData): Promise<Qu
   } catch {
     return { errors: ["We couldn't send your request just now. Please try again, or call or WhatsApp us."], values };
   }
-  await sendQuoteEmails(lead).catch(() => {});
+  await Promise.all([sendQuoteEmails(lead).catch(() => {}), sendLeadWhatsApp(lead)]);
   return { ok: lead.number };
 }

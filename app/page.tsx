@@ -140,7 +140,7 @@ export default async function Home() {
               See the finish in person before it goes on your wall.
             </p>
             <p className="text-[#cfc6b8] mt-6 leading-relaxed max-w-[440px]">
-              Visit us to see metals and ceramics side by side. Order online to collect from the showroom, or have it delivered with care to your site.
+              {QUOTE_MODE ? "Visit us to see metals and ceramics side by side. Send us your list online for a quote, then collect from the showroom or have it delivered with care to your site." : "Visit us to see metals and ceramics side by side. Order online to collect from the showroom, or have it delivered with care to your site."}
             </p>
             <Link href="/info/contact" className="eyebrow !text-[11px] text-gold mt-8 link-line self-start hover:text-cream">Visit the showroom</Link>
           </div>

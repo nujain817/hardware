@@ -49,3 +49,8 @@ export function isPlaceholder(v: string | null | undefined): boolean {
 export function whatsappLink(text: string, number = STORE.whatsapp): string {
   return `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
 }
+
+/** The WhatsApp number written for people, e.g. +91 98183 52027. */
+export function whatsappDisplay(number = STORE.whatsapp): string {
+  return `+${number.replace(/^91(\d{5})(\d{5})$/, "91 $1 $2")}`;
+}

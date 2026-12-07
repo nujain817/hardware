@@ -17,7 +17,7 @@ import { MobileMenu } from "@/components/mobile-menu";
 import { loadShop } from "@/lib/shop";
 import { getUser } from "@/lib/auth";
 import { isLive } from "@/lib/data";
-import { BUY_NOTE, QUOTE_MODE, STORE } from "@/lib/store-config";
+import { BUY_NOTE, isPlaceholder, QUOTE_MODE, STORE, whatsappDisplay } from "@/lib/store-config";
 import { SITE_URL } from "@/lib/seo";
 import { slugify } from "@/lib/services/catalog";
 
@@ -89,9 +89,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <div className="mx-auto max-w-[1360px] px-4 sm:px-8 py-16 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 text-sm leading-8">
               <div>
                 <div className="font-display text-2xl xl:text-3xl tracking-[0.18em] uppercase text-cream mb-4 whitespace-nowrap">{STORE.name}</div>
-                <p>{STORE.address}</p>
-                <p>{STORE.phone} · {STORE.email}</p>
-                <p>GSTIN {STORE.gstin}</p>
+                {/* Details still in [brackets] are waiting for the owner and are left out. */}
+                {!isPlaceholder(STORE.address) && <p>{STORE.address}</p>}
+                {[STORE.phone, STORE.email].some((v) => !isPlaceholder(v)) && <p>{[STORE.phone, STORE.email].filter((v) => !isPlaceholder(v)).join(" · ")}</p>}
+                {STORE.whatsapp && <p><a href={`https://wa.me/${STORE.whatsapp}`} className="hover:text-gold">WhatsApp {whatsappDisplay()}</a></p>}
+                {!isPlaceholder(STORE.gstin) && <p>GSTIN {STORE.gstin}</p>}
               </div>
               <div>
                 <p className="eyebrow text-cream !text-[11px] mb-2">Shop</p>

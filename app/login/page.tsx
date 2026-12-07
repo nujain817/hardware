@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getUser } from "@/lib/auth";
 import { isLive } from "@/lib/data";
 import { forgotPassword, signIn, signInPreview, signUp } from "./actions";
+import { QUOTE_MODE } from "@/lib/store-config";
 
 export const metadata = { title: "Sign in", robots: { index: false } };
 
@@ -27,8 +28,8 @@ const INFO: Record<string, string> = {
   reset: "If there's an account with this email, we've sent a link to set a new password. Check spam if it isn't there in a minute.",
 };
 const TITLES: Record<Mode, [string, string]> = {
-  signin: ["Sign in", "Sign in to place your order and track it later. Your bag is kept."],
-  signup: ["Create account", "One account for your orders and enquiries. Your bag is kept."],
+  signin: ["Sign in", QUOTE_MODE ? "For the store team. Customers don't need an account: add pieces to your quote list and send it." : "Sign in to place your order and track it later. Your bag is kept."],
+  signup: ["Create account", QUOTE_MODE ? "For the store team." : "One account for your orders and enquiries. Your bag is kept."],
   forgot: ["Reset password", "Enter your email and we'll send you a link to set a new password."],
 };
 

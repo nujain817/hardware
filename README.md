@@ -39,3 +39,8 @@ Online store for premium bath and kitchen fittings.
 - Each request is saved as a lead (Admin → Leads, "Quote requests") with the products, quantities and the total at website prices. `OWNER_EMAIL` gets the list by email (reply goes to the customer), and the customer gets a copy when they gave an email.
 - Out-of-stock pieces can be added too ("Available to order"); Notify me still works.
 - To switch cash-on-delivery ordering back on later, set `NEXT_PUBLIC_ORDERING=cod` in Netlify.
+
+## Alerts for every new lead
+
+- **Email:** each quote request, enquiry and Notify me request is emailed to `OWNER_EMAIL` through Resend (`RESEND_API_KEY`, `ORDER_EMAIL_FROM`). Before a domain is verified in Resend, `ORDER_EMAIL_FROM="Finish & Flow <onboarding@resend.dev>"` can send only to the Resend account's own email, which is enough for owner alerts; customer copies need the verified domain.
+- **WhatsApp:** `lib/adapters/whatsapp.ts` sends an approved Utility template through Meta's WhatsApp Cloud API to `WHATSAPP_ALERT_TO` (defaults to the store's WhatsApp number). Needs `WHATSAPP_TOKEN` and `WHATSAPP_PHONE_NUMBER_ID`; template name `new_website_lead` (or `WHATSAPP_TEMPLATE`) with five body variables: kind of lead, name, mobile, what they asked for, admin link. Nothing is sent until these are set. The sending number must be a number registered to the Cloud API (Meta's test number works for up to 5 recipients), not the owner's own WhatsApp number.

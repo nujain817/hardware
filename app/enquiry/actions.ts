@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { repo } from "@/lib/data/exports";
 import { enquiryNumber, validateEnquiry } from "@/lib/services/enquiry";
 import { sendEnquiryEmail } from "@/lib/adapters/email";
+import { sendLeadWhatsApp } from "@/lib/adapters/whatsapp";
 import { tooMany } from "@/lib/rate-limit";
 import { loadShop } from "@/lib/shop";
 import { displayName } from "@/lib/services/catalog";
@@ -29,7 +30,7 @@ export async function submitEnquiry(prev: EnquiryState, form: FormData): Promise
   } catch {
     return { errors: ["We couldn't send your enquiry just now. Please try again, or call us."], ...again };
   }
-  await sendEnquiryEmail(enquiry).catch(() => {});
+  await Promise.all([sendEnquiryEmail(enquiry).catch(() => {}), sendLeadWhatsApp(enquiry)]);
   return { ok: enquiry.number };
 }
 
@@ -55,5 +56,6 @@ export async function requestStockAlert(prev: NotifyState, form: FormData): Prom
   } catch {
     return { errors: ["We couldn't save that just now. Please try again."], values };
   }
+  await Promise.all([sendEnquiryEmail(enquiry).catch(() => {}), sendLeadWhatsApp(enquiry)]);
   return { ok: true };
 }
