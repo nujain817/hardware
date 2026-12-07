@@ -39,10 +39,6 @@ export function HeroArt() {
 
       <rect width="1440" height="760" fill="url(#hero-wall)" />
       <rect width="1440" height="760" filter="url(#hero-vein)" opacity=".22" />
-      {/* stone slab seams */}
-      <g stroke="#0f100e" strokeOpacity=".6" strokeWidth="1.5">
-        <path d="M760 0v760M1120 0v760M760 380h680" />
-      </g>
       <rect width="1440" height="760" fill="url(#hero-glow)" />
 
       {/* ceiling arm and rain head */}
