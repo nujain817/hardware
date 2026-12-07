@@ -6,8 +6,10 @@ import { loadShop } from "@/lib/shop";
 import { buildOrder, type CheckoutInput } from "@/lib/services/orders";
 import { createRazorpayOrder, razorpayEnabled } from "@/lib/adapters/razorpay";
 import { sendOrderEmails } from "@/lib/adapters/email";
+import { QUOTE_MODE } from "@/lib/store-config";
 
 export async function POST(req: Request) {
+  if (QUOTE_MODE) return NextResponse.json({ errors: ["Online orders are switched off. Please request a quote from your bag."] }, { status: 403 });
   const user = await getUser();
   if (!user) return NextResponse.json({ errors: ["Please sign in to place your order."] }, { status: 401 });
   const input = (await req.json().catch(() => null)) as CheckoutInput | null;

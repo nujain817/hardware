@@ -6,14 +6,14 @@ import { ProductImage } from "@/components/product-image";
 import { HeroArt } from "@/components/hero-art";
 import { JsonLd } from "@/components/json-ld";
 import { pageMeta, storeJsonLd, websiteJsonLd } from "@/lib/seo";
-import { STORE, isPlaceholder } from "@/lib/store-config";
+import { BUY_NOTE, QUOTE_MODE, STORE, isPlaceholder } from "@/lib/store-config";
 
 const city = isPlaceholder(STORE.showroom.city) ? "" : STORE.showroom.city;
 
 export const metadata = pageMeta({
   title: `Luxury Bath & Kitchen Fittings Online in India${city ? `, ${city}` : ""} | ${STORE.name}`,
   absoluteTitle: true,
-  description: `Shop genuine Kohler, Brizo, Delta and Duravit showers, basin mixers, WCs and kitchen faucets in gold, black, chrome and more. MRP incl. GST, GST invoice, cash on delivery${city ? ` and a showroom in ${city}` : " and store pickup"}.`,
+  description: `Shop genuine Kohler, Brizo, Delta and Duravit showers, basin mixers, WCs and kitchen faucets in gold, black, chrome and more. MRP incl. GST, GST invoice, ${BUY_NOTE}${city ? ` and a showroom in ${city}` : " and store pickup"}.`,
   path: "/",
 });
 
@@ -190,9 +190,9 @@ export default async function Home() {
         <div className="mx-auto max-w-[1360px] px-4 sm:px-8 py-16 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           {[
             ["Authorised brands", "Brizo, Kohler, Duravit, Delta and more.", "M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"],
-            ["Pay your way", "UPI, cards, net banking or cash on delivery.", "M3 7h18v10H3zM3 11h18M7 15h3"],
-            ["Delivery or pickup", "See the fee for your PIN code before you pay.", "M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-.1M17 19a2 2 0 1 0 0-.1"],
-            ["GST billing", "A GST invoice with every order.", "M6 3h9l3 3v15H6zM9 10h6M9 14h6M9 18h4"],
+            QUOTE_MODE ? ["Free quotes", "Send your list and we reply with our best price. No payment online.", "M3 7h18v10H3zM3 11h18M7 15h3"] : ["Pay your way", "Cash on delivery.", "M3 7h18v10H3zM3 11h18M7 15h3"],
+            ["Delivery or pickup", "See the delivery fee for your PIN code on every product.", "M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-.1M17 19a2 2 0 1 0 0-.1"],
+            ["GST billing", "A GST invoice with every purchase.", "M6 3h9l3 3v15H6zM9 10h6M9 14h6M9 18h4"],
           ].map(([t, d, icon]) => (
             <div key={t} className="flex gap-4">
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#7a5c33" strokeWidth="1.2" strokeLinejoin="round" className="shrink-0 mt-0.5" aria-hidden="true">

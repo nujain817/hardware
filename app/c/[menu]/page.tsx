@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { BUY_NOTE } from "@/lib/store-config";
 import type { Metadata } from "next";
 import { loadShop, type Shop } from "@/lib/shop";
 import { prettySub, slugify } from "@/lib/services/catalog";
@@ -27,12 +28,12 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const meta = sub
     ? pageMeta({
         title: `${prettySub(sub)}${brands ? ` by ${brands}` : ""} | ${m.name}`,
-        description: `Shop ${n} ${prettySub(sub).toLowerCase()} pieces${brands ? ` from ${brands}` : ""} online in India. MRP incl. GST, GST invoice, cash on delivery or store pickup.`,
+        description: `Shop ${n} ${prettySub(sub).toLowerCase()} pieces${brands ? ` from ${brands}` : ""} online in India. MRP incl. GST, GST invoice, ${BUY_NOTE}.`,
         path,
       })
     : pageMeta({
         title: `${m.name}${brands ? `: ${brands}` : ""} | Buy online in India`,
-        description: `${MENU_INTRO[m.name] ?? ""} Shop ${n} pieces${brands ? ` from ${brands}` : ""}. MRP incl. GST, cash on delivery.`,
+        description: `${MENU_INTRO[m.name] ?? ""} Shop ${n} pieces${brands ? ` from ${brands}` : ""}. MRP incl. GST, ${BUY_NOTE}.`,
         path,
       });
   // Filtered, sorted or paged copies point Google at the main page and stay out of the index.

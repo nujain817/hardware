@@ -130,6 +130,24 @@ export async function sendBackInStockEmail(e: Enquiry, product: { name: string; 
   }, `back-in-stock email for ${e.code}`);
 }
 
+/** A new quote request: the list to the owner (reply goes to the customer), and a copy to the customer. */
+export async function sendQuoteEmails(e: Enquiry): Promise<void> {
+  const items = e.items ?? [];
+  const rows = items
+    .map((i) => `<tr><td>${esc(i.brand)} ${esc(i.name)}<br><small>${esc(i.finish)} · ${esc(i.code)}${i.inStock ? "" : " · to order in"}</small></td><td align="center">${i.qty}</td><td align="right">${formatINR(i.price * i.qty)}</td></tr>`)
+    .join("");
+  const table = `<table width="100%" cellpadding="6" style="border-collapse:collapse"><tr><th align="left">Product</th><th>Qty</th><th align="right">At website price</th></tr>${rows}<tr><td colspan="2"><b>Total (incl. GST, before delivery)</b></td><td align="right"><b>${formatINR(e.estimate ?? 0)}</b></td></tr></table>`;
+  const how = { call: "a phone call", whatsapp: "WhatsApp", email: "email" }[e.contactBy ?? "call"];
+  const who = `<p><b>${esc(e.name)}</b> · ${esc(e.phone)}${e.email ? ` · ${esc(e.email)}` : ""}${e.city ? ` · ${esc(e.city)}` : ""}${e.pin ? ` · PIN ${esc(e.pin)}` : ""}<br>Prefers ${how}.</p>${e.details ? `<p>Note: ${esc(e.details)}</p>` : ""}`;
+  await send({ to: [process.env.OWNER_EMAIL ?? ""], replyTo: e.email || undefined, subject: `New quote request ${e.number}: ${formatINR(e.estimate ?? 0)}, ${e.name}`, html: `${who}${table}` }, `quote ${e.number} to the owner`);
+  if (e.email)
+    await send({
+      to: [e.email],
+      subject: `We've received your quote request ${e.number}`,
+      html: `<p>Hello ${esc(e.name)},</p><p>Thank you. We'll get back to you by ${how} with our best price, delivery cost and timing. Your reference is <b>${esc(e.number)}</b>.</p>${table}${signoff()}`,
+    }, `quote ${e.number} copy to the customer`);
+}
+
 /** Tells the owner about a new product enquiry. Logs instead when email isn't set up. */
 export async function sendEnquiryEmail(e: Enquiry): Promise<void> {
   const key = process.env.RESEND_API_KEY;

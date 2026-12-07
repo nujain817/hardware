@@ -24,8 +24,9 @@ export function availableStock(excel: StockMap, orders: Order[], now = Date.now(
   return out;
 }
 
-export function stockLabel(n: number): { text: string; tone: "ok" | "low" | "out" } {
-  if (n <= 0) return { text: "Out of stock", tone: "out" };
+/** In quote mode an empty shelf isn't a dead end: the store orders it in. */
+export function stockLabel(n: number, quote = false): { text: string; tone: "ok" | "low" | "out" } {
+  if (n <= 0) return quote ? { text: "Available to order", tone: "low" } : { text: "Out of stock", tone: "out" };
   if (n <= 3) return { text: `Only ${n} left`, tone: "low" };
   return { text: "In stock", tone: "ok" };
 }

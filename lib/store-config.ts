@@ -29,6 +29,17 @@ export const STORE = {
   googleSiteVerification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || "",
 };
 
+/**
+ * How customers buy. "quote" (default): the bag becomes a quote request that arrives as a lead,
+ * with no online payment or checkout. "cod": the bag goes to checkout with cash on delivery.
+ * Set NEXT_PUBLIC_ORDERING=cod in Netlify to switch online orders back on.
+ */
+export const ORDERING: "quote" | "cod" = process.env.NEXT_PUBLIC_ORDERING === "cod" ? "cod" : "quote";
+export const QUOTE_MODE = ORDERING === "quote";
+
+/** The short promise used in page descriptions for Google. */
+export const BUY_NOTE = QUOTE_MODE ? "free quote including delivery" : "cash on delivery";
+
 /** True for a value still waiting for the owner, like "[City]". */
 export function isPlaceholder(v: string | null | undefined): boolean {
   return !v || /^\[.*\]$/.test(v.trim());

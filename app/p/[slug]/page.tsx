@@ -5,7 +5,7 @@ import { findBySlug, loadShop } from "@/lib/shop";
 import { displayName, FINISH_SWATCH, isRealBrand, prettySub, slugify } from "@/lib/services/catalog";
 import { absolute, breadcrumbJsonLd, finishWords, pageMeta, productImageUrl, productTitle, productTitleWithFinish } from "@/lib/seo";
 import { JsonLd } from "@/components/json-ld";
-import { STORE } from "@/lib/store-config";
+import { BUY_NOTE, QUOTE_MODE, STORE } from "@/lib/store-config";
 import type { Product } from "@/lib/types";
 import { formatINR, priceFor } from "@/lib/services/pricing";
 import { stockLabel } from "@/lib/services/stock";
@@ -49,7 +49,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const priceText = price.percentOff > 0 ? `${formatINR(price.price)} (${price.percentOff}% off MRP ${formatINR(price.mrp)})` : `MRP ${formatINR(price.mrp)}`;
   return pageMeta({
     title: `${name} (${p.code})`,
-    description: `Buy ${name}, code ${p.code}, online in India. ${priceText} incl. GST. ${inStock ? "In stock. " : ""}Genuine${isRealBrand(p.brand) ? ` ${p.brand}` : ""}, GST invoice, cash on delivery or store pickup.`,
+    description: `${QUOTE_MODE ? "Get the best price for" : "Buy"} ${name}, code ${p.code}, online in India. ${priceText} incl. GST. ${inStock ? "In stock. " : ""}Genuine${isRealBrand(p.brand) ? ` ${p.brand}` : ""}, GST invoice, ${BUY_NOTE}.`,
     path: `/p/${p.slug}`,
     image: productImageUrl(p),
     imageAlt: name,
@@ -93,7 +93,7 @@ export default async function ProductPage({ params }: Props) {
   const group = shop.groupById.get(p.group)!;
   const price = priceFor(p, shop.settings.discounts);
   const left = shop.stock[p.code] ?? 0;
-  const s = stockLabel(left);
+  const s = stockLabel(left, QUOTE_MODE);
   const needs = p.alsoNeeds.map((c) => shop.byCode.get(c)).filter((x) => x && shop.products.includes(x));
   const sameFinish = shop.groups
     .filter((g) => g.id !== group.id && g.lead.menu === p.menu && g.variants.some((v) => v.finishFamily === p.finishFamily) && (shop.stock[g.lead.code] ?? 0) > 0)

@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin-guard";
 import { isLive } from "@/lib/data";
+import { QUOTE_MODE } from "@/lib/store-config";
 
 export const metadata = { title: "Admin", robots: { index: false } };
 
 const NAV = [
-  ["/admin", "Orders"],
-  ["/admin/enquiries", "Enquiries"],
+  ...(QUOTE_MODE ? [] : [["/admin", "Orders"]]),
+  ["/admin/enquiries", QUOTE_MODE ? "Leads" : "Enquiries"],
   ["/admin/import", "Daily Excel upload"],
   ["/admin/discounts", "Discounts"],
   ["/admin/delivery", "Delivery fees"],

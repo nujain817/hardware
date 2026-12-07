@@ -3,6 +3,7 @@ import type { ProductGroup } from "@/lib/services/catalog";
 import { displayName, FINISH_SWATCH } from "@/lib/services/catalog";
 import { formatINR, priceFor } from "@/lib/services/pricing";
 import { stockLabel } from "@/lib/services/stock";
+import { QUOTE_MODE } from "@/lib/store-config";
 import type { DiscountRule, StockMap } from "@/lib/types";
 import { ProductImage } from "./product-image";
 
@@ -11,7 +12,7 @@ const TONE = { ok: "text-ok", low: "text-bronze", out: "text-sale" } as const;
 export function ProductCard({ group, stock, discounts }: { group: ProductGroup; stock: StockMap; discounts: DiscountRule[] }) {
   const p = group.lead;
   const price = priceFor(p, discounts);
-  const s = stockLabel(stock[p.code] ?? 0);
+  const s = stockLabel(stock[p.code] ?? 0, QUOTE_MODE);
   const families = [...new Set(group.variants.map((v) => v.finishFamily))].filter((f) => f !== "Not applicable");
   return (
     <Link href={`/p/${p.slug}`} className="group flex flex-col hover:text-ink">

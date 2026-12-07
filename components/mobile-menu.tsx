@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { SearchBox } from "./search-box";
+import { QUOTE_MODE } from "@/lib/store-config";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -79,7 +80,7 @@ export function MobileMenu({ menus, signedIn, storeName, whatsapp }: Props) {
             </ul>
 
             <div className="px-5 pt-7 pb-8 space-y-4 eyebrow !text-[11px]">
-              <Link href={signedIn ? "/account" : "/login"} onClick={close} tabIndex={open ? 0 : -1} className="block">{signedIn ? "Your account" : "Sign in / Create account"}</Link>
+              {(signedIn || !QUOTE_MODE) && <Link href={signedIn ? "/account" : "/login"} onClick={close} tabIndex={open ? 0 : -1} className="block">{signedIn ? "Your account" : "Sign in / Create account"}</Link>}
               <Link href="/enquiry" onClick={close} tabIndex={open ? 0 : -1} className="block">Can&apos;t find a product?</Link>
               <Link href="/info/contact" onClick={close} tabIndex={open ? 0 : -1} className="block">Visit the showroom</Link>
               {whatsapp && (

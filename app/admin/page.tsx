@@ -1,5 +1,7 @@
 import { requireAdmin } from "@/lib/admin-guard";
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { QUOTE_MODE } from "@/lib/store-config";
 import { repo, ORDER_STATUSES } from "@/lib/data/exports";
 import { formatINR } from "@/lib/services/pricing";
 import { STATUS_LABEL } from "@/lib/order-status";
@@ -10,6 +12,8 @@ type Props = { searchParams: Promise<{ status?: string }> };
 
 export default async function AdminOrders({ searchParams }: Props) {
   await requireAdmin();
+  // Quote mode takes no online orders: the admin opens on the leads.
+  if (QUOTE_MODE) redirect("/admin/enquiries");
   const { status } = await searchParams;
   const all = await repo.listOrders();
   const orders = status ? all.filter((o) => o.status === status) : all.filter((o) => o.status !== "pending_payment");

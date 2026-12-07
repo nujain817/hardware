@@ -90,3 +90,20 @@ test("back-in-stock emails go to waiting requests once the product has stock", (
   assert.deepEqual(alertsToSend(list, { A1: 2, B1: 0 }).map((e) => e.id), ["1"]);
   assert.deepEqual([...waitingCounts(list)], [["A1", 1], ["B1", 1]]);
 });
+
+test("quote request: server prices, any quantity, needs name and mobile", async () => {
+  const { buildQuoteRequest } = await import("../lib/services/quote.ts");
+  const a = P({ code: "A1", mrp: 10000 });
+  const b = P({ code: "B1", name: "Basin", mrp: 5000 });
+  const ctx = { byCode: new Map([["A1", a], ["B1", b]]), visible: new Set(["A1", "B1"]), stock: { A1: 2, B1: 0 }, priceOf: (p: Product) => p.mrp * 0.9, displayName: (n: string) => n };
+  const ok = buildQuoteRequest({ name: "Asha", phone: "98000 00000", lines: [{ code: "A1", qty: 5 }, { code: "B1", qty: 1 }, { code: "A1", qty: 1 }, { code: "GONE", qty: 1 }] }, ctx);
+  assert.ok(ok.ok);
+  assert.equal(ok.value.kind, "quote");
+  assert.deepEqual(ok.value.items!.map((i) => [i.code, i.qty, i.price, i.inStock]), [["A1", 6, 9000, false], ["B1", 1, 4500, false]]);
+  assert.equal(ok.value.estimate, 6 * 9000 + 4500);
+  assert.equal(ok.value.contactBy, "call");
+  const bad = buildQuoteRequest({ name: "", phone: "123", lines: [] }, ctx);
+  assert.ok(!bad.ok && bad.errors.length >= 3);
+  const noEmail = buildQuoteRequest({ name: "Asha", phone: "9800000000", contactBy: "email", lines: [{ code: "A1", qty: 1 }] }, ctx);
+  assert.ok(!noEmail.ok);
+});

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { QUOTE_MODE } from "@/lib/store-config";
 import type { Product } from "./types.ts";
 import { photoUrl } from "./photos.ts";
 import { STORE, isPlaceholder } from "./store-config.ts";
@@ -66,7 +67,7 @@ export function storeJsonLd() {
     email: filled(STORE.email),
     priceRange: "₹₹₹",
     currenciesAccepted: "INR",
-    paymentAccepted: "Cash, UPI, Credit Card, Debit Card, Net Banking",
+    paymentAccepted: QUOTE_MODE ? undefined : "Cash",
     address: hasAddress
       ? {
           "@type": "PostalAddress",

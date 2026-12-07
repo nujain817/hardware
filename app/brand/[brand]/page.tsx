@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { BUY_NOTE } from "@/lib/store-config";
 import type { Metadata } from "next";
 import { loadShop, type Shop } from "@/lib/shop";
 import { isRealBrand, slugify } from "@/lib/services/catalog";
@@ -33,7 +34,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const kinds = [...byMenu.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([m]) => m.toLowerCase()).join(", ");
   const meta = pageMeta({
     title: `${name} Bath & Kitchen Fittings | Buy ${name} online in India`,
-    description: `${BRAND_INTRO[name] ?? `Genuine ${name} products, sold at MRP with a GST invoice.`} Shop ${pool.length.toLocaleString("en-IN")} ${name} pieces${kinds ? ` across ${kinds}` : ""}. Cash on delivery.`,
+    description: `${BRAND_INTRO[name] ?? `Genuine ${name} products, sold at MRP with a GST invoice.`} Shop ${pool.length.toLocaleString("en-IN")} ${name} pieces${kinds ? ` across ${kinds}` : ""}. ${BUY_NOTE[0].toUpperCase() + BUY_NOTE.slice(1)}.`,
     path: `/brand/${brand}`,
   });
   if (!onlyParams(sp, [])) meta.robots = { index: false, follow: true };
