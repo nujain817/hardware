@@ -6,6 +6,7 @@ import type { Shop } from "@/lib/shop";
 import { ProductCard } from "./product-card";
 import { ProductImage } from "./product-image";
 import { Stone } from "./stone";
+import { AccentTitle } from "./accent-title";
 
 export const MENU_INTRO: Record<string, string> = {
   Showers: "Rain heads, hand showers and thermostatic valves, made to turn a daily ritual into a quiet luxury.",
@@ -112,16 +113,16 @@ export function Listing({
 
   return (
     <>
-    <section className="relative bg-cream text-ink overflow-hidden border-b border-line">
+    <section className="relative bg-ink text-cream overflow-hidden">
       <Stone glowX={0.78} />
       <div className="relative mx-auto max-w-[1360px] px-4 sm:px-8 py-14 md:py-20 grid md:grid-cols-[1fr_340px] lg:grid-cols-[1fr_420px] gap-10 items-center">
         <div>
-          <p className="rise eyebrow !text-[11px] text-bronze mb-6 flex items-center gap-4">
+          <p className="rise eyebrow !text-[11px] text-gold mb-6 flex items-center gap-4">
             <span className="w-10 h-px bg-gold" aria-hidden="true" />
-            <Link href="/" className="link-line text-bronze hover:text-ink">Home</Link> <span className="text-taupe">/</span> <span className="text-muted">{title}</span>
+            <Link href="/" className="link-line text-gold hover:text-cream">Home</Link> <span className="text-taupe">/</span> <span className="text-[#bdb4a6]">{title}</span>
           </p>
-          <h1 className="rise rise-2 font-display font-normal uppercase tracking-[0.04em] text-[40px] md:text-[72px] leading-[1]">{title}</h1>
-          {(intro ?? MENU_INTRO[title]) && <p className="rise rise-3 text-[#3a3a36] mt-6 max-w-[560px] text-lg leading-relaxed">{intro ?? MENU_INTRO[title]}</p>}
+          <h1 className="rise rise-2 font-display font-normal text-[46px] md:text-[84px] leading-[0.98]"><AccentTitle text={title} /></h1>
+          {(intro ?? MENU_INTRO[title]) && <p className="rise rise-3 text-[#e6e0d5] mt-6 max-w-[560px] text-lg leading-relaxed">{intro ?? MENU_INTRO[title]}</p>}
           {banner && <div className="rise rise-3 mt-8">{banner}</div>}
           <dl className="rise rise-4 flex flex-wrap gap-x-10 gap-y-4 mt-10">
             {[
@@ -130,17 +131,17 @@ export function Listing({
               [String(brands), brands === 1 ? "brand" : "brands"],
             ].map(([n, t]) => (
               <div key={t} className="flex items-baseline gap-2.5">
-                <dd className="font-display text-4xl text-bronze">{n}</dd>
-                <dt className="eyebrow !text-[10px] text-muted">{t}</dt>
+                <dd className="font-display text-4xl text-gold">{n}</dd>
+                <dt className="eyebrow !text-[10px] text-[#bdb4a6]">{t}</dt>
               </div>
             ))}
           </dl>
         </div>
         {feature && (
-          <Link href={`/p/${feature.lead.slug}`} className="group hidden md:block relative text-ink hover:text-ink">
-            <ProductImage product={feature.lead} tone="clear" className="aspect-square" />
+          <Link href={`/p/${feature.lead.slug}`} className="group hidden md:block relative text-cream hover:text-cream">
+            <ProductImage product={feature.lead} tone="dark" className="aspect-square" />
             <span className="absolute left-0 right-0 bottom-2 text-center">
-              <span className="eyebrow !text-[10px] text-bronze">{feature.lead.brand} · Featured</span>
+              <span className="eyebrow !text-[10px] text-gold">{feature.lead.brand} · Featured</span>
             </span>
           </Link>
         )}
