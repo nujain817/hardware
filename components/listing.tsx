@@ -139,7 +139,7 @@ export function Listing({
         </div>
         {feature && (
           <Link href={`/p/${feature.lead.slug}`} className="group hidden md:block relative text-cream hover:text-cream">
-            <ProductImage product={feature.lead} tone="dark" className="aspect-square" />
+            <ProductImage product={feature.lead} tone="clear" cutout className="aspect-square" />
             <span className="absolute left-0 right-0 bottom-2 text-center">
               <span className="eyebrow !text-[10px] text-gold">{feature.lead.brand} · Featured</span>
             </span>
