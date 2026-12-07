@@ -11,7 +11,7 @@ import { STORE, isPlaceholder } from "@/lib/store-config";
 const city = isPlaceholder(STORE.showroom.city) ? "" : STORE.showroom.city;
 
 export const metadata = pageMeta({
-  title: `Luxury Bath & Kitchen Fittings Online in India${city ? `, ${city}` : ""} | ${STORE.name}`,
+  title: `Luxury Bathroom Fittings, Sanitaryware & Tiles Online in India${city ? `, ${city}` : ""} | ${STORE.name}`,
   absoluteTitle: true,
   description: `Shop genuine Kohler, Brizo, Delta and Duravit showers, basin mixers, WCs and kitchen faucets in gold, black, chrome and more. MRP incl. GST, GST invoice, cash on delivery${city ? ` and a showroom in ${city}` : " and store pickup"}.`,
   path: "/",

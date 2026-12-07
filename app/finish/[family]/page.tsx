@@ -18,7 +18,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const pool = shop.groups.filter((g) => g.variants.some((v) => v.finishFamily === name));
   const brands = topBrands(pool.map((g) => g.lead));
   const meta = pageMeta({
-    title: `${label(name)} Bath & Kitchen Fittings${brands ? `: ${brands}` : ""}`,
+    title: `${label(name)} Fittings${brands ? `: ${brands}` : ""}`,
     description: `${pool.length.toLocaleString("en-IN")} ${label(name).toLowerCase()} showers, basin mixers, kitchen faucets and accessories${brands ? ` from ${brands}` : ""}, so a whole room can match. MRP incl. GST, cash on delivery.`,
     path: `/finish/${family}`,
   });

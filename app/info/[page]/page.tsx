@@ -5,7 +5,7 @@ import { JsonLd } from "@/components/json-ld";
 
 /** Policy and info pages. Wording is a starting draft for the owner to review. */
 const PAGES: Record<string, { title: string; body: string[] }> = {
-  about: { title: "About us", body: [`${STORE.name} brings genuine bath and kitchen fittings from Kohler, Brizo, Delta, Duravit and other leading makers to your home, at MRP with a GST invoice.`, "Visit our showroom to see finishes in person, or shop online with delivery or store pickup."] },
+  about: { title: "About us", body: [`${STORE.name} brings genuine fittings, sanitaryware, tiles and home systems from Kohler, Brizo, Delta, Duravit and other leading makers to your home, at MRP with a GST invoice.`, "Visit our showroom to see finishes in person, or shop online with delivery or store pickup."] },
   shipping: { title: "Delivery & pickup", body: ["Choose store pickup (free), local delivery to nearby PIN codes, or courier anywhere in India. The fee for your PIN code is shown on each product and at checkout before you pay.", "Fragile items such as basins and WCs are packed with extra care. We'll call you before delivery."] },
   returns: { title: "Returns & cancellation", body: ["You can cancel an order before it is dispatched for a full refund.", "[Owner to confirm: return window, condition of goods, who pays return delivery, how refunds are paid and how long they take.]"] },
   privacy: { title: "Privacy policy", body: ["We use your name, email, phone and address only to process and deliver your orders and to contact you about them. Payments are handled by Razorpay; we never see or store your card details.", "[Owner to confirm with a legal adviser before launch.]"] },

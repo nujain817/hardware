@@ -32,7 +32,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   for (const g of pool) byMenu.set(g.lead.menu, (byMenu.get(g.lead.menu) ?? 0) + 1);
   const kinds = [...byMenu.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([m]) => m.toLowerCase()).join(", ");
   const meta = pageMeta({
-    title: `${name} Bath & Kitchen Fittings | Buy ${name} online in India`,
+    title: `${name} Fittings & Sanitaryware | Buy ${name} online in India`,
     description: `${BRAND_INTRO[name] ?? `Genuine ${name} products, sold at MRP with a GST invoice.`} Shop ${pool.length.toLocaleString("en-IN")} ${name} pieces${kinds ? ` across ${kinds}` : ""}. Cash on delivery.`,
     path: `/brand/${brand}`,
   });
