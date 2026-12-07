@@ -58,7 +58,7 @@ export function storeJsonLd() {
     "@type": "HomeGoodsStore",
     "@id": `${SITE_URL}/#store`,
     name: STORE.name,
-    description: `${STORE.tagline}: showers, basin mixers, sanitaryware and kitchen fittings from Kohler, Brizo, Delta, Duravit and more.`,
+    description: `${STORE.tagline}. ${STORE.description} ${STORE.categories.join(" · ")}.`,
     url: SITE_URL,
     logo: absolute("/icon.svg"),
     image: absolute("/og/store"),

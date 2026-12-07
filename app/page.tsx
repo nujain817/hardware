@@ -53,13 +53,18 @@ export default async function Home() {
         <div className="relative mx-auto w-full max-w-[1360px] px-4 sm:px-8 pb-16 md:pb-24">
           <p className="rise eyebrow text-gold mb-6 flex items-center gap-4">
             <span className="w-10 h-px bg-gold" aria-hidden="true" />
-            The gold edit
+            {STORE.tagline}
           </p>
           <h1 className="rise rise-2 font-display font-normal text-[52px] md:text-[96px] leading-[0.95] max-w-[820px]">
             Water, <em className="text-gold">dressed in gold</em>
           </h1>
           <p className="rise rise-3 mt-8 mb-10 text-lg leading-relaxed text-[#ece3d4] max-w-[480px]">
-            Showers, basins and fittings from the world&apos;s finest bath makers, in {finishCount} finishes.
+            {STORE.description}
+            <span className="flex flex-wrap gap-x-2 mt-4 text-xs sm:text-sm tracking-[0.2em] uppercase text-gold">
+              {STORE.categories.map((c, i) => (
+                <span key={c} className="whitespace-nowrap">{c}{i < STORE.categories.length - 1 ? " ·" : ""}</span>
+              ))}
+            </span>
           </p>
           <div className="rise rise-4 flex flex-wrap gap-4">
             <Link href="/finish/gold" className="btn !bg-gold !border-gold !text-ink hover:!bg-cream hover:!border-cream">

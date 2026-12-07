@@ -1,7 +1,11 @@
 /** Store identity. Placeholders until the owner sends the real details. */
 export const STORE = {
   name: "Sovelle",
-  tagline: "Premium fittings, sanitaryware and surfaces",
+  tagline: "The World of Fine Living",
+  /** One-line brand description, used on the home page, About page and in search results. */
+  description: "A premium destination for everything that makes a house feel exceptional.",
+  /** What the store covers, as shown to customers. */
+  categories: ["Bath", "Kitchen", "Tiles", "Surfaces", "Lighting", "Furniture", "Home Essentials"],
   address: "[Showroom address]",
   phone: "[Phone]",
   /** WhatsApp business number, digits with country code (e.g. 919800000000). NEXT_PUBLIC_WHATSAPP_NUMBER overrides it. */

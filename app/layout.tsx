@@ -22,7 +22,7 @@ import { slugify } from "@/lib/services/catalog";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: `${STORE.name} · ${STORE.tagline}`, template: `%s | ${STORE.name}` },
-  description: "Showers, basins, sanitaryware and kitchen fittings from Kohler, Brizo, Delta, Duravit and more. MRP incl. GST, cash on delivery available.",
+  description: `${STORE.description} ${STORE.categories.join(" · ")}. Kohler, Brizo, Delta, Duravit and more at MRP incl. GST.`,
   applicationName: STORE.name,
   openGraph: { siteName: STORE.name, locale: "en_IN", type: "website", images: [{ url: "/og/store", width: 1200, height: 630 }] },
   twitter: { card: "summary_large_image" },
@@ -62,8 +62,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <label htmlFor="q" className="sr-only">Search</label>
                 <input id="q" name="q" placeholder="Search products or codes" className="bg-transparent py-2 text-sm outline-none w-full placeholder:text-muted" />
               </form>
-              <Link href="/" className="font-display text-[22px] sm:text-[34px] leading-none tracking-[0.14em] sm:tracking-[0.28em] uppercase text-center whitespace-nowrap hover:text-ink">
-                {STORE.name}
+              <Link href="/" className="flex flex-col items-center gap-1.5 sm:gap-2 text-center whitespace-nowrap hover:text-ink">
+                <span className="font-display text-[22px] sm:text-[34px] leading-none tracking-[0.14em] sm:tracking-[0.28em] uppercase">{STORE.name}</span>
+                <span className="text-[8px] sm:text-[9px] tracking-[0.22em] sm:tracking-[0.34em] uppercase text-bronze">{STORE.tagline}</span>
               </Link>
               <nav aria-label="Account" className="flex justify-end items-center gap-3 sm:gap-6 eyebrow !text-[10px] sm:!text-[11px] !tracking-[0.12em] sm:!tracking-[0.2em] whitespace-nowrap">
                 <Link href={user ? "/account" : "/login"} className="link-line hidden md:inline">{user ? "Account" : "Sign in"}</Link>
@@ -88,7 +89,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <footer className="bg-ink text-[#cfc6b8] mt-28">
             <div className="mx-auto max-w-[1360px] px-4 sm:px-8 py-16 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 text-sm leading-8">
               <div>
-                <div className="font-display text-2xl xl:text-3xl tracking-[0.18em] uppercase text-cream mb-4 whitespace-nowrap">{STORE.name}</div>
+                <div className="font-display text-2xl xl:text-3xl tracking-[0.18em] uppercase text-cream whitespace-nowrap">{STORE.name}</div>
+                <p className="text-[10px] tracking-[0.28em] uppercase text-gold mt-1 mb-3">{STORE.tagline}</p>
+                <p className="leading-6 mb-3">{STORE.description}</p>
                 <p>{STORE.address}</p>
                 <p>{STORE.phone} · {STORE.email}</p>
                 <p>GSTIN {STORE.gstin}</p>
