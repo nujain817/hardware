@@ -5,14 +5,21 @@ import { isLive, repo } from "@/lib/data";
 import { formatINR } from "@/lib/services/pricing";
 import { STATUS_LABEL } from "@/lib/order-status";
 import { signOut } from "../login/actions";
+import { updateProfile } from "./actions";
+import { QUOTE_MODE } from "@/lib/store-config";
+
+const REQUEST_STATUS = { new: "Received", contacted: "We've been in touch", closed: "Closed" } as const;
+const PROFILE_MSG: Record<string, string> = { saved: "Your details are saved.", name: "Please enter your name.", phone: "Enter a 10-digit mobile number." };
 
 export const metadata = { title: "Your account", robots: { index: false } };
 
-export default async function AccountPage({ searchParams }: { searchParams: Promise<{ password?: string }> }) {
-  const { password } = await searchParams;
+export default async function AccountPage({ searchParams }: { searchParams: Promise<{ password?: string; profile?: string }> }) {
+  const { password, profile } = await searchParams;
   const user = await getUser();
   if (!user) redirect("/login?next=/account");
-  const orders = await repo.listOrders({ email: user.email });
+  const [orders, requests] = QUOTE_MODE
+    ? [[], (await repo.listEnquiries()).filter((e) => (e.account ?? e.email).toLowerCase() === user.email && e.kind !== "notify")]
+    : [await repo.listOrders({ email: user.email }), []];
   return (
     <div className="mx-auto max-w-[900px] px-4 sm:px-8 pt-12">
       <div className="flex flex-wrap justify-between items-end gap-4 mb-10">
@@ -28,6 +35,35 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           <form action={signOut}><button className="btn btn-outline">Sign out</button></form>
         </div>
       </div>
+      {QUOTE_MODE ? (
+        <>
+          <h2 className="eyebrow mb-4">Your requests</h2>
+          {requests.length === 0 ? (
+            <p className="text-muted mb-12">No requests yet. Add products to your <Link href="/cart" className="underline">quote list</Link> and send it, or <Link href="/contact" className="underline">contact us</Link> for a product that isn&apos;t listed.</p>
+          ) : (
+            <ul className="divide-y divide-line border-y border-line mb-12">
+              {requests.map((r) => (
+                <li key={r.id} className="py-5 flex flex-wrap justify-between gap-4">
+                  <span>
+                    <span className="font-medium">{r.number}</span>
+                    <span className="text-muted text-sm ml-3">{new Date(r.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</span>
+                    <span className="block text-sm text-muted mt-1">{r.kind === "quote" ? r.lookingFor : `Contact us: ${r.lookingFor}`}</span>
+                  </span>
+                  <span className="text-sm">{REQUEST_STATUS[r.status]}{r.kind === "quote" && r.estimate ? ` · ${formatINR(r.estimate)}` : ""}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <h2 className="eyebrow mb-4">Your details</h2>
+          {profile && PROFILE_MSG[profile] && <p className={`text-sm mb-4 ${profile === "saved" ? "" : "text-sale"}`} role="status">{PROFILE_MSG[profile]}</p>}
+          <form action={updateProfile} className="grid gap-4 sm:grid-cols-[1fr_1fr_auto] items-end max-w-[720px]">
+            <label className="text-sm">Name<input name="name" required defaultValue={user.name.includes("@") ? "" : user.name} className="field mt-1" autoComplete="name" /></label>
+            <label className="text-sm">Mobile number<input name="phone" required inputMode="tel" defaultValue={user.phone ?? ""} className="field mt-1" autoComplete="tel" placeholder="10-digit mobile" /></label>
+            <button className="btn btn-outline">Save</button>
+          </form>
+        </>
+      ) : (
+        <>
       <h2 className="eyebrow mb-4">Your orders</h2>
       {orders.length === 0 ? (
         <p className="text-muted">No orders yet.</p>
@@ -45,6 +81,8 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
             </li>
           ))}
         </ul>
+      )}
+        </>
       )}
     </div>
   );

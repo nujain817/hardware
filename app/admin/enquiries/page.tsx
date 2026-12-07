@@ -5,12 +5,13 @@ import { ENQUIRY_STATUSES } from "@/lib/services/enquiry";
 import { whatsappLink } from "@/lib/store-config";
 import { formatINR } from "@/lib/services/pricing";
 import { updateEnquiry } from "../actions";
+import { leadPhotoUrl } from "@/lib/adapters/lead-photos";
 
 const LABEL = { new: "New", contacted: "Contacted", closed: "Closed" } as const;
 
 type Props = { searchParams: Promise<{ status?: string; type?: string }> };
 
-const TYPES = [["all", "All types"], ["quote", "Quote requests"], ["enquiry", "Product enquiries"], ["notify", "Notify me"]] as const;
+const TYPES = [["all", "All types"], ["quote", "Quote requests"], ["enquiry", "Contact us"], ["notify", "Notify me"]] as const;
 const kindOf = (e: { kind?: string }) => e.kind ?? "enquiry";
 
 export default async function AdminEnquiries({ searchParams }: Props) {
@@ -19,11 +20,12 @@ export default async function AdminEnquiries({ searchParams }: Props) {
   const everything = await repo.listEnquiries();
   const all = type === "all" ? everything : everything.filter((e) => kindOf(e) === type);
   const shown = status === "all" ? all : all.filter((e) => e.status === status);
+  const photos = new Map(await Promise.all(shown.filter((e) => e.photo).map(async (e) => [e.id, await leadPhotoUrl(e.photo!)] as const)));
   const q = (k: string, v: string) => `/admin/enquiries?${new URLSearchParams({ status, type, [k]: v })}`;
   return (
     <div>
       <div className="flex flex-wrap gap-4 mb-3 text-sm">
-        {TYPES.map(([t, label]) => (
+        {TYPES.filter(([t]) => t !== "notify" || everything.some((e) => e.kind === "notify")).map(([t, label]) => (
           <Link key={t} href={q("type", t)} className={type === t ? "font-medium text-bronze" : ""}>
             {label} ({t === "all" ? everything.length : everything.filter((e) => kindOf(e) === t).length})
           </Link>
@@ -36,7 +38,7 @@ export default async function AdminEnquiries({ searchParams }: Props) {
           </Link>
         ))}
       </div>
-      <p className="text-sm text-muted mb-8">Every lead from the website: quote requests sent from the quote list, customers who couldn&apos;t find a product, and &ldquo;Notify me&rdquo; requests for out-of-stock products. Reply by phone or WhatsApp, then mark each one contacted or closed. Notify me requests are emailed automatically when a daily Excel upload brings the product back in stock.</p>
+      <p className="text-sm text-muted mb-8">Every lead from the website: quote requests sent from the quote list, and Contact us requests for products that aren&apos;t listed. Reply by phone or WhatsApp, then mark each one contacted or closed.</p>
       {shown.length === 0 ? (
         <p className="text-muted">No leads here.</p>
       ) : (
@@ -47,7 +49,7 @@ export default async function AdminEnquiries({ searchParams }: Props) {
               <li key={e.id} className="border border-line bg-white p-6 grid gap-6 md:grid-cols-[1fr_300px]">
                 <div>
                   <p className="text-xs text-muted mb-2">
-                    {e.number} · {new Date(e.createdAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}
+                    <b className="text-ink font-medium">{e.kind === "quote" ? "Quote request" : e.kind === "notify" ? "Notify me" : "Contact us"}</b> · {e.number} · {new Date(e.createdAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}
                     {e.source && <> · from {e.source}</>}
                     {e.kind === "notify" && <> · <span className="text-bronze">Notify me request{e.notifiedAt ? ", emailed when back" : ", waiting for stock"}</span></>}
                   </p>
@@ -57,8 +59,11 @@ export default async function AdminEnquiries({ searchParams }: Props) {
                     {e.quantity && !e.items && (<><dt className="text-muted">Quantity</dt><dd>{e.quantity}</dd></>)}
                     {e.pin && (<><dt className="text-muted">Delivery PIN</dt><dd>{e.pin}</dd></>)}
                     {e.contactBy && (<><dt className="text-muted">Reply by</dt><dd>{{ call: "Phone call", whatsapp: "WhatsApp", email: "Email" }[e.contactBy]}</dd></>)}
-                    {e.details && (<><dt className="text-muted">Details</dt><dd className="whitespace-pre-line">{e.details}</dd></>)}
-                    <dt className="text-muted">Customer</dt><dd>{e.name}{e.city ? `, ${e.city}` : ""}</dd>
+                    {e.details && (<><dt className="text-muted">Details</dt><dd className="whitespace-pre-line break-words">{e.details}</dd></>)}
+                    {e.photo && (
+                      <><dt className="text-muted">Photo</dt><dd>{photos.get(e.id) ? <a href={photos.get(e.id)!} target="_blank" rel="noopener"><img src={photos.get(e.id)!} alt={`Photo sent with ${e.number}`} className="max-h-40 border border-line" /></a> : "Attached, but it couldn't be loaded"}</dd></>
+                    )}
+                    <dt className="text-muted">Customer</dt><dd>{e.name}{e.city ? `, ${e.city}` : ""}{e.account ? <span className="text-muted"> · signed in as {e.account}</span> : null}</dd>
                     <dt className="text-muted">Contact</dt>
                     <dd className="flex flex-wrap gap-x-4 gap-y-1">
                       <a href={`tel:${e.phone}`} className="underline">{e.phone}</a>

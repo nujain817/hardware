@@ -66,8 +66,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <Logo size="md" />
               </Link>
               <nav aria-label="Account" className="flex justify-end items-center gap-3 sm:gap-6 eyebrow !text-[10px] sm:!text-[11px] !tracking-[0.12em] sm:!tracking-[0.2em] whitespace-nowrap">
-                {/* Quote mode needs no customer accounts: only show the link to someone already signed in (the owner). */}
-                {(user || !QUOTE_MODE) && <Link href={user ? "/account" : "/login"} className="link-line hidden md:inline">{user ? "Account" : "Sign in"}</Link>}
+                <Link href="/contact" className="link-line hidden lg:inline">Contact us</Link>
+                <Link href={user ? "/account" : "/login"} className="link-line hidden md:inline">{user ? "Account" : "Sign in"}</Link>
                 <CartLink />
               </nav>
             </header>
@@ -108,8 +108,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <Link href="/info/shipping" className="block hover:text-gold">Delivery &amp; pickup</Link>
                 <Link href="/info/returns" className="block hover:text-gold">Returns &amp; cancellation</Link>
                 {QUOTE_MODE ? <Link href="/cart" className="block hover:text-gold">Your quote list</Link> : <Link href="/account" className="block hover:text-gold">Track your order</Link>}
-                <Link href="/enquiry" className="block hover:text-gold">Can&apos;t find a product?</Link>
-                <Link href="/info/contact" className="block hover:text-gold">Contact us</Link>
+                <Link href="/contact" className="block hover:text-gold">Contact us</Link>
+                <Link href={user ? "/account" : "/login"} className="block hover:text-gold">{user ? "Your account" : "Sign in"}</Link>
               </div>
               <div>
                 <p className="eyebrow text-cream !text-[11px] mb-2">The house</p>

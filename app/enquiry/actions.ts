@@ -8,30 +8,41 @@ import { sendLeadWhatsApp } from "@/lib/adapters/whatsapp";
 import { tooMany } from "@/lib/rate-limit";
 import { loadShop } from "@/lib/shop";
 import { displayName } from "@/lib/services/catalog";
+import { getUser } from "@/lib/auth";
+import { photoProblem, saveLeadPhoto } from "@/lib/adapters/lead-photos";
+import { leadWhatsAppText } from "@/lib/services/lead-message";
+import type { Enquiry } from "@/lib/types";
 
-export type EnquiryState = { ok?: string; errors?: string[]; values?: Record<string, string>; tries?: number };
+export type EnquiryState = { ok?: string; whatsapp?: string; errors?: string[]; values?: Record<string, string>; tries?: number };
 
-const FIELDS = ["name", "phone", "email", "city", "lookingFor", "brand", "quantity", "details", "source"] as const;
+const FIELDS = ["name", "phone", "email", "city", "lookingFor", "brand", "quantity", "details", "link", "source"] as const;
 
+/** Contact us: a product that isn't on the site. Saved as a lead; the owner is alerted on WhatsApp and email. */
 export async function submitEnquiry(prev: EnquiryState, form: FormData): Promise<EnquiryState> {
   // Hidden field real people never fill in: quietly drop bot submissions.
   if (String(form.get("website") ?? "")) return { ok: "received" };
   const input = Object.fromEntries(FIELDS.map((k) => [k, String(form.get(k) ?? "")]));
-  if (await tooMany("enquiry")) return { errors: ["You've sent several enquiries in a short time. Please wait a few minutes, or call or WhatsApp us."], values: input, tries: (prev.tries ?? 0) + 1 };
-  const v = validateEnquiry(input);
-  // Send the typed values back so the form keeps them after an error.
   const again = { values: input, tries: (prev.tries ?? 0) + 1 };
-  if (!v.ok) return { errors: v.errors, ...again };
+  if (await tooMany("enquiry")) return { errors: ["You've sent several enquiries in a short time. Please wait a few minutes, or call or WhatsApp us."], ...again };
+  const link = input.link.trim().slice(0, 500);
+  const v = validateEnquiry({ ...input, details: [link && `Link: ${link}`, input.details.trim()].filter(Boolean).join("\n") });
+  const photo = form.get("photo");
+  const file = photo instanceof File && photo.size > 0 ? photo : null;
+  const problem = photoProblem(file);
+  // Send the typed values back so the form keeps them after an error (the photo has to be chosen again).
+  if (!v.ok || problem) return { errors: [...(v.ok ? [] : v.errors), ...(problem ? [problem] : [])], ...again };
+  const user = await getUser();
   const id = randomUUID();
   const now = new Date();
-  const enquiry = { id, number: enquiryNumber(now, id), createdAt: now.toISOString(), status: "new" as const, note: "", ...v.value };
+  const enquiry: Enquiry = { id, number: enquiryNumber(now, id), createdAt: now.toISOString(), status: "new", note: "", kind: "enquiry", ...v.value, ...(user ? { account: user.email } : {}) };
+  enquiry.photo = await saveLeadPhoto(id, file);
   try {
     await repo.createEnquiry(enquiry);
   } catch {
-    return { errors: ["We couldn't send your enquiry just now. Please try again, or call us."], ...again };
+    return { errors: ["We couldn't send your enquiry just now. Please try again, or WhatsApp us."], ...again };
   }
   await Promise.all([sendEnquiryEmail(enquiry).catch(() => {}), sendLeadWhatsApp(enquiry)]);
-  return { ok: enquiry.number };
+  return { ok: enquiry.number, whatsapp: leadWhatsAppText(enquiry) };
 }
 
 export type NotifyState = { ok?: boolean; errors?: string[]; values?: Record<string, string> };

@@ -137,6 +137,10 @@ export type Enquiry = {
   /** For "quote": delivery PIN code and the total at the prices shown on the site (incl. GST, before delivery). */
   pin?: string;
   estimate?: number;
+  /** Email of the signed-in account that sent it, if any. */
+  account?: string;
+  /** Contact us: a photo the customer attached ("storage:<path>" in Supabase Storage, or a data: URL in preview). */
+  photo?: string;
   /** How the customer would like to hear back. */
   contactBy?: "call" | "whatsapp" | "email";
   /** For "notify": the product code, and when the back-in-stock email went out. */

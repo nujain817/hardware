@@ -102,3 +102,18 @@ test("product URLs are short, readable and unique", async () => {
   assert.deepEqual(products.map((p) => p.slug), ["kohler-tap-a-1", "kohler-tap-a-1-2"]);
   assert.equal(legacy.get("tap-a-1"), "kohler-tap-a-1");
 });
+
+test("WhatsApp message for a quote lists every piece and the customer", async () => {
+  const { leadWhatsAppText } = await import("../lib/services/lead-message.ts");
+  const text = leadWhatsAppText({
+    id: "x", number: "QT261207-AB12", createdAt: "", status: "new", note: "", kind: "quote",
+    name: "Asha", phone: "9818352027", email: "a@b.in", city: "Delhi", pin: "110001",
+    lookingFor: "", brand: "", quantity: "2", details: "", source: "",
+    items: [{ code: "K-1", name: "Basin mixer", brand: "Kohler", finish: "Chrome", qty: 2, mrp: 1000, price: 900, inStock: true }],
+    estimate: 1800,
+  });
+  assert.match(text, /QT261207-AB12/);
+  assert.match(text, /Kohler Basin mixer \(Chrome, K-1\) x 2/);
+  assert.match(text, /₹1,800/);
+  assert.match(text, /Mobile: 9818352027/);
+});

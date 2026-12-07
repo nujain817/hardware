@@ -4,18 +4,20 @@ import Link from "next/link";
 import { useCart } from "./cart-context";
 import { inr, useQuote } from "./use-quote";
 import { ProductArt } from "./product-art";
-import { QuoteForm, QuoteThanks } from "./quote-form";
-import { useState } from "react";
+import { QuoteForm, QuoteThanks, type Customer } from "./quote-form";
+import { useEffect, useState } from "react";
 import { QUOTE_MODE } from "@/lib/store-config";
 
 /** Most pieces one line of a quote can ask for. */
 const QUOTE_MAX = 999;
 
-export function CartView() {
+export function CartView({ user = null }: { user?: Customer }) {
   const { lines, ready, setQty, remove } = useCart();
   const quote = useQuote(lines, ready);
-  const [sent, setSent] = useState<string | null>(null);
-  if (sent) return <QuoteThanks reference={sent} />;
+  const [sent, setSent] = useState<{ reference: string; whatsapp: string } | null>(null);
+  // The thank-you is short: bring it into view (on phones the form sits far down the page).
+  useEffect(() => { if (sent) window.scrollTo({ top: 0 }); }, [sent]);
+  if (sent) return <QuoteThanks {...sent} />;
   if (!ready || (lines.length && !quote)) return <p className="text-muted">Loading your {QUOTE_MODE ? "list" : "bag"}…</p>;
   if (!lines.length)
     return (
@@ -71,7 +73,7 @@ export function CartView() {
           <p className="eyebrow mb-5">Get your best price</p>
           <p className="flex justify-between"><span>At website prices</span><span>{inr(quote!.subtotal)}</span></p>
           <p className="text-xs text-muted mt-2 mb-6">Includes GST. Send us the list and we&apos;ll reply with our best price, delivery cost and timing.</p>
-          <QuoteForm onSent={setSent} />
+          <QuoteForm user={user} onSent={(reference, whatsapp) => setSent({ reference, whatsapp })} />
         </aside>
       ) : (
       <aside className="bg-sand border border-line p-7 h-fit lg:sticky lg:top-40">

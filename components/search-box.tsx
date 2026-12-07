@@ -166,7 +166,7 @@ export function SearchBox({
             );
           })}
           {data.total === 0 ? (
-            <p className="px-4 py-3 text-sm text-muted">No matches. Press Enter to search, or <a href={`/enquiry?q=${encodeURIComponent(q.trim())}`} className="underline">ask us to find it</a>.</p>
+            <p className="px-4 py-3 text-sm text-muted">No matches. Press Enter to search, or <a href={`/contact?q=${encodeURIComponent(q.trim())}`} className="underline">ask us to find it</a>.</p>
           ) : (
             <button type="submit" onMouseDown={() => setActive(-1)} className="block w-full text-left px-4 py-3 border-t border-line text-sm text-bronze hover:bg-sand">
               See all {data.total.toLocaleString("en-IN")} results

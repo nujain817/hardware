@@ -21,7 +21,7 @@ export function BuyBox({ code, max, name }: { code: string; max: number; name?: 
         <p className="text-sm text-muted">Currently out of stock. We can usually order it in for you: ask us for the price and how long it takes.</p>
         <div className="flex flex-wrap gap-3">
           <a href={whatsappLink(`Hello, is ${name ?? "this product"} (code ${code}) available? How long would it take?`)} target="_blank" rel="noreferrer" className="btn">Ask on WhatsApp</a>
-          <Link href={`/enquiry?product=${encodeURIComponent(code)}`} className="btn btn-outline">Send an enquiry</Link>
+          <Link href={`/contact?product=${encodeURIComponent(code)}`} className="btn btn-outline">Send an enquiry</Link>
         </div>
         <NotifyForm code={code} />
       </div>
@@ -76,7 +76,6 @@ function QuoteBox({ code, inStock, name }: { code: string; inStock: number; name
         No payment online. Send your list and we&apos;ll reply with our best price and delivery cost.
       </p>
       <a href={whatsappLink(`Hello, I'd like a price for ${name ?? "this product"} (code ${code}).`)} target="_blank" rel="noreferrer" className="text-sm underline self-start">Or ask on WhatsApp</a>
-      {inStock <= 0 && <NotifyForm code={code} />}
     </div>
   );
 }

@@ -11,7 +11,8 @@ const NAV = [
   ["/admin/enquiries", QUOTE_MODE ? "Leads" : "Enquiries"],
   ["/admin/import", "Daily Excel upload"],
   ["/admin/discounts", "Discounts"],
-  ["/admin/delivery", "Delivery fees"],
+  // Quote mode: delivery is priced in each quote, so the delivery-fee rules aren't used.
+  ...(QUOTE_MODE ? [] : [["/admin/delivery", "Delivery fees"]]),
   ["/admin/categories", "Categories"],
 ];
 

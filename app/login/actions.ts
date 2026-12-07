@@ -17,12 +17,19 @@ function safeNext(v: FormDataEntryValue | null): string {
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASSWORD = 8;
 
+/** Indian mobile, kept as 10 digits. Empty when it isn't one. */
+function normalPhone(v: string): string {
+  const d = v.replace(/[\s-]/g, "").replace(/^(\+?91)(?=[6-9]\d{9}$)/, "");
+  return /^[6-9]\d{9}$/.test(d) ? d : "";
+}
+
 function fields(form: FormData) {
   return {
     next: safeNext(form.get("next")),
     email: String(form.get("email") ?? "").trim().toLowerCase(),
     password: String(form.get("password") ?? ""),
     name: String(form.get("name") ?? "").trim(),
+    phone: normalPhone(String(form.get("phone") ?? "")),
   };
 }
 
@@ -55,10 +62,10 @@ function friendly(msg: string): string {
 
 /** Preview only: a demo sign-in with any name and email (no real accounts). */
 export async function signInPreview(form: FormData) {
-  const { next, email, name } = fields(form);
+  const { next, email, name, phone } = fields(form);
   if (isLive) redirect(`/login?next=${encodeURIComponent(next)}`);
   if (!EMAIL.test(email)) back("signin", next, { error: "email" });
-  (await cookies()).set(PREVIEW_COOKIE, JSON.stringify({ email, name: name || email }), { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 30 });
+  (await cookies()).set(PREVIEW_COOKIE, JSON.stringify({ email, name: name || email, phone }), { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 30 });
   redirect(next);
 }
 
@@ -75,22 +82,23 @@ export async function signIn(form: FormData) {
 }
 
 export async function signUp(form: FormData) {
-  const { next, email, password, name } = fields(form);
+  const { next, email, password, name, phone } = fields(form);
   // Hidden field real people never fill in, and a limit on sign-ups from one place: stops bots.
   if (String(form.get("website") ?? "")) back("signin", next, { info: "confirm", email });
-  if (await tooMany("signup", 5, 60 * 60 * 1000)) back("signup", next, { error: "rate", email, name });
-  if (!name) back("signup", next, { error: "name", email });
-  if (!EMAIL.test(email)) back("signup", next, { error: "email", email, name });
-  if (password.length < MIN_PASSWORD) back("signup", next, { error: "short", email, name });
-  if (password !== String(form.get("confirm") ?? "")) back("signup", next, { error: "mismatch", email, name });
+  if (await tooMany("signup", 5, 60 * 60 * 1000)) back("signup", next, { error: "rate", email, name, phone });
+  if (!name) back("signup", next, { error: "name", email, phone });
+  if (!phone) back("signup", next, { error: "phone", email, name });
+  if (!EMAIL.test(email)) back("signup", next, { error: "email", email, name, phone });
+  if (password.length < MIN_PASSWORD) back("signup", next, { error: "short", email, name, phone });
+  if (password !== String(form.get("confirm") ?? "")) back("signup", next, { error: "mismatch", email, name, phone });
   const { data, error } = await mailer().auth.signUp({
     email,
     password,
-    options: { data: { full_name: name }, emailRedirectTo: `${await origin()}/auth/confirm?next=${encodeURIComponent(next)}` },
+    options: { data: { full_name: name, phone }, emailRedirectTo: `${await origin()}/auth/confirm?next=${encodeURIComponent(next)}` },
   });
   if (error) {
     console.error("Sign up:", error.message);
-    back("signup", next, { error: friendly(error.message), email, name });
+    back("signup", next, { error: friendly(error.message), email, name, phone });
   }
   // Supabase hides "already registered" when email confirmation is on: it returns a user with no identities.
   if (data.user && data.user.identities?.length === 0) back("signin", next, { error: "exists", email });

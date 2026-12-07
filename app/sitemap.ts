@@ -35,7 +35,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...Object.keys(FINISH_SWATCH).filter((f) => families.has(f) && !["Not applicable", "Other"].includes(f)).map((f) => page(`/finish/${slugify(f)}`, 0.7)),
     ...[...brands].map((b) => page(`/brand/${slugify(b)}`, 0.8)),
     ...shop.products.map((p) => page(`/p/${p.slug}`, 0.6, "weekly", [productImageUrl(p)])),
-    page("/enquiry", 0.4, "monthly"),
-    ...["about", "contact", "shipping", "returns"].map((x) => page(`/info/${x}`, 0.3, "monthly")),
+    page("/contact", 0.4, "monthly"),
+    ...["about", "shipping", "returns"].map((x) => page(`/info/${x}`, 0.3, "monthly")),
   ];
 }

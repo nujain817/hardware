@@ -8,11 +8,12 @@ import { QUOTE_MODE } from "@/lib/store-config";
 export const metadata = { title: "Sign in", robots: { index: false } };
 
 type Mode = "signin" | "signup" | "forgot";
-type Props = { searchParams: Promise<{ next?: string; error?: string; info?: string; mode?: string; email?: string; name?: string }> };
+type Props = { searchParams: Promise<{ next?: string; error?: string; info?: string; mode?: string; email?: string; name?: string; phone?: string }> };
 
 const ERRORS: Record<string, string> = {
   email: "Enter a valid email address.",
   name: "Please enter your name.",
+  phone: "Enter your 10-digit mobile number.",
   wrong: "That email and password don't match. Try again, or reset your password.",
   unconfirmed: "Please confirm your email first. Open the link we sent you when you signed up.",
   exists: "There's already an account with this email. Sign in instead.",
@@ -28,8 +29,8 @@ const INFO: Record<string, string> = {
   reset: "If there's an account with this email, we've sent a link to set a new password. Check spam if it isn't there in a minute.",
 };
 const TITLES: Record<Mode, [string, string]> = {
-  signin: ["Sign in", QUOTE_MODE ? "For the store team. Customers don't need an account: add pieces to your quote list and send it." : "Sign in to place your order and track it later. Your bag is kept."],
-  signup: ["Create account", QUOTE_MODE ? "For the store team." : "One account for your orders and enquiries. Your bag is kept."],
+  signin: ["Sign in", QUOTE_MODE ? "Sign in to send your quote list. Your list is kept." : "Sign in to place your order and track it later. Your bag is kept."],
+  signup: ["Create account", QUOTE_MODE ? "One account for all your quote requests. It takes a minute, and your list is kept." : "One account for your orders and enquiries. Your bag is kept."],
   forgot: ["Reset password", "Enter your email and we'll send you a link to set a new password."],
 };
 
@@ -55,6 +56,7 @@ export default async function LoginPage({ searchParams }: Props) {
           <input type="hidden" name="next" value={next} />
           <p className="text-xs text-muted text-center">Preview: sign-in is simulated. Enter any name and email.</p>
           <label className="text-sm">Name<input name="name" className="field mt-1" autoComplete="name" /></label>
+          <label className="text-sm">Mobile number<input name="phone" inputMode="tel" className="field mt-1" autoComplete="tel" placeholder="10-digit mobile" /></label>
           {email}
           <button className="btn mt-2">Continue</button>
         </form>
@@ -75,6 +77,7 @@ export default async function LoginPage({ searchParams }: Props) {
             <input type="hidden" name="next" value={next} />
             <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
             <label className="text-sm">Full name<input name="name" required defaultValue={sp.name ?? ""} className="field mt-1" autoComplete="name" /></label>
+            <label className="text-sm">Mobile number<input name="phone" required inputMode="tel" defaultValue={sp.phone ?? ""} className="field mt-1" autoComplete="tel" placeholder="10-digit mobile" /></label>
             {email}
             <label className="text-sm">Password<input name="password" type="password" required minLength={8} className="field mt-1" autoComplete="new-password" /></label>
             <label className="text-sm">Confirm password<input name="confirm" type="password" required minLength={8} className="field mt-1" autoComplete="new-password" /></label>

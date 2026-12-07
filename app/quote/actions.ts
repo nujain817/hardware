@@ -9,15 +9,23 @@ import { loadShop } from "@/lib/shop";
 import { tooMany } from "@/lib/rate-limit";
 import { sendQuoteEmails } from "@/lib/adapters/email";
 import { sendLeadWhatsApp } from "@/lib/adapters/whatsapp";
+import { getUser, saveProfile } from "@/lib/auth";
+import { leadWhatsAppText } from "@/lib/services/lead-message";
 import type { CartLine } from "@/lib/types";
 
-export type QuoteState = { ok?: string; errors?: string[]; values?: Record<string, string> };
+export type QuoteState = { ok?: string; whatsapp?: string; errors?: string[]; values?: Record<string, string> };
 
-const FIELDS = ["name", "phone", "email", "city", "pin", "details", "contactBy"] as const;
+const FIELDS = ["name", "phone", "city", "pin", "details", "contactBy"] as const;
 
-/** The customer sends their bag for a quote. Saved as a lead; the owner gets an email. */
+/**
+ * A signed-in customer sends their quote list. Saved as a lead in the admin, and the owner is
+ * alerted on WhatsApp (and email, when set up). The customer also gets a ready-to-send WhatsApp message.
+ */
 export async function requestQuote(prev: QuoteState, form: FormData): Promise<QuoteState> {
   const values = Object.fromEntries(FIELDS.map((k) => [k, String(form.get(k) ?? "")]));
+  const user = await getUser();
+  if (!user) return { errors: ["Please sign in to send your request. Your list is kept."], values };
+  values.email = user.email;
   // Hidden field real people never fill in: quietly drop bot submissions.
   if (String(form.get("website") ?? "")) return { ok: "received" };
   if (await tooMany("quote", 6)) return { errors: ["You've sent several requests in a short time. Please wait a few minutes, or call or WhatsApp us."], values };
@@ -38,12 +46,12 @@ export async function requestQuote(prev: QuoteState, form: FormData): Promise<Qu
   if (!r.ok) return { errors: r.errors, values };
   const id = randomUUID();
   const now = new Date();
-  const lead = { id, number: enquiryNumber(now, id).replace(/^EQ/, "QT"), createdAt: now.toISOString(), status: "new" as const, note: "", ...r.value };
+  const lead = { id, number: enquiryNumber(now, id).replace(/^EQ/, "QT"), createdAt: now.toISOString(), status: "new" as const, note: "", account: user.email, ...r.value };
   try {
     await repo.createEnquiry(lead);
   } catch {
     return { errors: ["We couldn't send your request just now. Please try again, or call or WhatsApp us."], values };
   }
-  await Promise.all([sendQuoteEmails(lead).catch(() => {}), sendLeadWhatsApp(lead)]);
-  return { ok: lead.number };
+  await Promise.all([sendQuoteEmails(lead).catch(() => {}), sendLeadWhatsApp(lead), saveProfile(user, { name: lead.name, phone: lead.phone })]);
+  return { ok: lead.number, whatsapp: leadWhatsAppText(lead) };
 }

@@ -4,7 +4,8 @@ import { createServerClient } from "@supabase/ssr";
 import { isLive } from "./data/index.ts";
 import { SUPABASE_PUBLIC_KEY, SUPABASE_URL } from "./supabase-env.ts";
 
-export type User = { email: string; name: string };
+/** A signed-in customer (or the owner). Phone is the mobile saved on their account, if any. */
+export type User = { email: string; name: string; phone?: string };
 
 export const PREVIEW_COOKIE = "preview_user";
 
@@ -30,7 +31,7 @@ export async function getUser(): Promise<User | null> {
     const { data } = await (await supabaseAuth()).auth.getUser();
     const u = data.user;
     if (!u?.email) return null;
-    return { email: u.email.toLowerCase(), name: (u.user_metadata?.full_name as string) || u.email };
+    return { email: u.email.toLowerCase(), name: (u.user_metadata?.full_name as string) || u.email, phone: (u.user_metadata?.phone as string) || "" };
   }
   const raw = (await cookies()).get(PREVIEW_COOKIE)?.value;
   if (!raw) return null;
@@ -54,4 +55,16 @@ export function isAdmin(user: User | null): boolean {
     .filter(Boolean);
   if (!list.length) return false;
   return list.includes(user.email.toLowerCase());
+}
+
+/** Saves the name and mobile on the signed-in account, so forms fill them in next time. */
+export async function saveProfile(user: User, patch: { name?: string; phone?: string }): Promise<void> {
+  const next = { ...user, ...Object.fromEntries(Object.entries(patch).filter(([, v]) => v)) };
+  if (next.name === user.name && next.phone === user.phone) return;
+  if (isLive) {
+    const { error } = await (await supabaseAuth()).auth.updateUser({ data: { full_name: next.name, phone: next.phone } });
+    if (error) console.error("Save profile:", error.message);
+    return;
+  }
+  (await cookies()).set(PREVIEW_COOKIE, JSON.stringify(next), { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 30 });
 }
