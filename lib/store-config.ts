@@ -1,6 +1,6 @@
 /** Store identity. Placeholders until the owner sends the real details. */
 export const STORE = {
-  name: "Finish & Flow",
+  name: "Sovelle",
   tagline: "Premium bath and kitchen fittings",
   address: "[Showroom address]",
   phone: "[Phone]",

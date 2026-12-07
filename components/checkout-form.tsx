@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useCart } from "./cart-context";
 import { inr, useQuote } from "./use-quote";
+import { STORE } from "@/lib/store-config";
 
 declare global {
   interface Window {
@@ -88,7 +89,7 @@ export function CheckoutForm({ name, testPayments, onlinePayments }: { name: str
         order_id: j.razorpay.orderId,
         amount: j.razorpay.amount,
         currency: "INR",
-        name: "Finish & Flow",
+        name: STORE.name,
         prefill: { name: j.razorpay.name, email: j.razorpay.email, contact: j.razorpay.phone },
         theme: { color: "#2B2724" },
         handler: async (resp: Record<string, string>) => {
