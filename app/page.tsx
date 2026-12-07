@@ -48,27 +48,29 @@ export default async function Home() {
   return (
     <>
       <JsonLd data={[storeJsonLd(), websiteJsonLd()]} />
-      <section className="relative bg-cream text-ink min-h-[600px] md:min-h-[720px] flex items-center overflow-hidden">
+      <section className="relative bg-ink text-cream min-h-[600px] md:min-h-[720px] flex items-end overflow-hidden">
         <HeroArt />
-        <div className="relative mx-auto w-full max-w-[1360px] px-4 sm:px-8 py-20 md:py-28">
-          <p className="rise eyebrow text-bronze mb-6 flex items-center gap-4">
+        <div className="relative mx-auto w-full max-w-[1360px] px-4 sm:px-8 pb-16 md:pb-24">
+          <p className="rise eyebrow text-gold mb-6 flex items-center gap-4">
             <span className="w-10 h-px bg-gold" aria-hidden="true" />
-            {STORE.name}
+            The Gold Edit
           </p>
-          <h1 className="rise rise-2 font-display font-normal uppercase text-[44px] sm:text-[60px] md:text-[84px] leading-[1.02] tracking-[0.04em] max-w-[760px]">
-            {STORE.tagline}
+          <h1 className="rise rise-2 font-display font-normal text-[52px] md:text-[96px] leading-[0.95] max-w-[820px]">
+            Water, <em className="text-gold">dressed in gold</em>
           </h1>
-          <p className="rise rise-3 mt-7 text-lg leading-relaxed text-[#3a3a36] max-w-[500px]">{STORE.description}</p>
-          <p className="rise rise-3 mt-4 mb-10 flex flex-wrap gap-x-2 text-xs sm:text-[13px] tracking-[0.2em] uppercase text-bronze max-w-[560px]">
+          <p className="rise rise-3 mt-8 text-lg leading-relaxed text-[#e6e0d5] max-w-[500px]">
+            {STORE.description} Genuine pieces from the world&rsquo;s finest makers, in {finishCount} finishes.
+          </p>
+          <p className="rise rise-3 mt-4 mb-10 flex flex-wrap gap-x-2 text-xs sm:text-[13px] tracking-[0.2em] uppercase text-gold max-w-[560px]">
             {STORE.categories.map((c, i) => (
               <span key={c} className="whitespace-nowrap">{c}{i < STORE.categories.length - 1 ? " ·" : ""}</span>
             ))}
           </p>
           <div className="rise rise-4 flex flex-wrap gap-4">
-            <Link href="/finish/gold" className="btn btn-pill">
-              Explore the collection
+            <Link href="/finish/gold" className="btn btn-pill hover:!bg-cream hover:!text-ink">
+              Discover the collection
             </Link>
-            <Link href="/c/showers" className="btn btn-outline !rounded-full">
+            <Link href="/c/showers" className="btn !rounded-full !bg-transparent !border-[#cdbb98] !text-cream hover:!bg-cream hover:!text-ink">
               Shop showers
             </Link>
           </div>
