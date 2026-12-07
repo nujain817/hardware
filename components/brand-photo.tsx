@@ -1,5 +1,5 @@
 "use client";
-import { useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 /**
  * The brand photo; if it can't load, shows the fallback (the drawn illustration) instead.
@@ -9,6 +9,12 @@ import { useId, useState, type ReactNode } from "react";
 export function BrandPhoto({ src, alt, className, fallback, cutout = false }: { src: string; alt: string; className: string; fallback: ReactNode; cutout?: boolean }) {
   const [failed, setFailed] = useState(false);
   const id = `knockout${useId().replace(/[^A-Za-z0-9]/g, "")}`;
+  const ref = useRef<HTMLImageElement>(null);
+  // A photo that failed before the page became interactive never fires onError, so check once here.
+  useEffect(() => {
+    const img = ref.current;
+    if (img && img.complete && img.naturalWidth === 0) setFailed(true);
+  }, []);
   if (failed) return <>{fallback}</>;
   return (
     <div className={`w-full overflow-hidden ${cutout ? "" : "bg-white"} ${className}`}>
@@ -22,6 +28,7 @@ export function BrandPhoto({ src, alt, className, fallback, cutout = false }: { 
       )}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
+        ref={ref}
         src={src}
         alt={alt}
         width={800}

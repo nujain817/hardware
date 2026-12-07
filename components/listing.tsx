@@ -3,10 +3,51 @@ import { facets, filterGroups, spellingFix, FINISH_SWATCH, prettySub, type Filte
 import { priceFor } from "@/lib/services/pricing";
 import { whatsappLink } from "@/lib/store-config";
 import type { Shop } from "@/lib/shop";
+import type { Product } from "@/lib/types";
 import { ProductCard } from "./product-card";
 import { ProductImage } from "./product-image";
 import { Stone } from "./stone";
 import { AccentTitle } from "./accent-title";
+import { hasPhoto } from "@/lib/photos";
+
+/**
+ * Which kinds of piece best stand for each menu in its banner (matched on sub-category or category),
+ * so the banner image matches the heading: a shower head for Showers, a drain or valve for
+ * Fittings & Drains, and so on. Pages that mix everything (brands, finishes, offers, search)
+ * try the signature pieces in the order of HERO_ORDER.
+ */
+const HERO_KINDS: Record<string, RegExp> = {
+  Showers: /^(SH|HS) -|\brain ?head|shower ?head|hand ?shower/i,
+  "Basin Faucets": /^1H (Tall )?Lav$|^2H (Deck-Mount|Tall) Lav$/i,
+  Sanitaryware: /Countertop Basin|Wall Mounted WC|Undercounter Basin/i,
+  Kitchen: /Kitchen Faucet|Kitchen Mixer|Kitchen Sink/i,
+  "Fittings & Drains": /Grid Drain|Floor Drain|Angle Valve|Health Faucet|Bottle Trap|Linear Drain/i,
+  "Bath Tubs, Vanities & Accessories": /Bath Tub|Towel Bar|Towel Ring|Vanity|Robe Hook/i,
+  "Tiles & Surfaces": /Tile|Slab/i,
+  "Spares & Utilities": /.*/,
+};
+const HERO_ORDER = ["Basin Faucets", "Showers", "Kitchen", "Sanitaryware"];
+
+function heroPiece(scoped: ProductGroup[], shop: Shop, menu?: string, finish?: string): Product | undefined {
+  // One piece per product family; on a finish page, the variant in that finish.
+  const pieces = scoped
+    .map((g) => {
+      if (!finish) return g.lead;
+      const vs = g.variants.filter((v) => v.finishFamily === finish);
+      return vs.find((v) => (shop.stock[v.code] ?? 0) > 0) ?? vs[0];
+    })
+    .filter((p): p is Product => !!p);
+  const tries = menu && HERO_KINDS[menu] ? [HERO_KINDS[menu]] : HERO_ORDER.map((m) => HERO_KINDS[m]);
+  // Best first: has a brand photo, is in stock, is gold (white for ceramics), then the priciest.
+  const rank = (p: Product) =>
+    (hasPhoto(p.code) ? 8 : 0) + ((shop.stock[p.code] ?? 0) > 0 ? 4 : 0) + (p.finishFamily === (p.menu === "Sanitaryware" ? "White" : "Gold") ? 2 : 0);
+  const best = (ps: Product[]) => [...ps].sort((a, b) => rank(b) - rank(a) || shop.priceOf(b) - shop.priceOf(a))[0];
+  for (const re of tries) {
+    const match = pieces.filter((p) => re.test(p.subCategory) || re.test(p.category) || (!!menu && re.test(p.name)));
+    if (match.length) return best(match);
+  }
+  return best(pieces);
+}
 
 export const MENU_INTRO: Record<string, string> = {
   Showers: "Rain heads, hand showers and thermostatic valves, made to turn a daily ritual into a quiet luxury.",
@@ -72,6 +113,7 @@ export function Listing({
   sp,
   scope,
   pool,
+  featureFinish,
 }: {
   shop: Shop;
   title: string;
@@ -83,6 +125,8 @@ export function Listing({
   /** Fixed filters from the page itself (e.g. the menu group). */
   scope: Filters;
   pool?: ProductGroup[];
+  /** On a finish page, the finish family the banner piece must be shown in. */
+  featureFinish?: string;
 }) {
   const f = { ...parseFilters(sp), ...scope };
   const scoped = filterGroups(pool ?? shop.groups, { ...scope, q: f.q }, shop.stock, shop.priceOf);
@@ -104,10 +148,16 @@ export function Listing({
     </Link>
   );
 
-  // Banner piece: the priciest in-stock item in scope, gold if there is one.
-  const inStock = scoped.filter((g) => (shop.stock[g.lead.code] ?? 0) > 0);
-  const pick = (gs: ProductGroup[]) => [...gs].sort((a, b) => shop.priceOf(b.lead) - shop.priceOf(a.lead))[0];
-  const feature = pick(inStock.filter((g) => g.lead.finishFamily === "Gold")) ?? pick(inStock) ?? pick(scoped);
+  // Banner piece: one that matches the heading (see HERO_KINDS).
+  // A search shows a piece from the menu most of its results come from ("shower" shows a shower).
+  // Pieces whose kind is the search word come first ("drain" shows a drain, not a mixer sold with one).
+  const words = (f.q ?? "").toLowerCase().split(/\W+/).filter((w) => w.length >= 3);
+  const kindHits = words.length ? scoped.filter((g) => words.some((w) => `${g.lead.subCategory} ${g.lead.category}`.toLowerCase().includes(w))) : [];
+  const heroPool = kindHits.length ? kindHits : scoped;
+  const menuCount = new Map<string, number>();
+  for (const g of heroPool) menuCount.set(g.lead.menu, (menuCount.get(g.lead.menu) ?? 0) + 1);
+  const topMenu = f.q ? [...menuCount.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] : undefined;
+  const feature = heroPiece(heroPool, shop, scope.menu ?? topMenu, featureFinish);
   const brands = new Set(scoped.map((g) => g.lead.brand)).size;
   const finishes = new Set(scoped.flatMap((g) => g.variants.map((v) => v.finish))).size;
 
@@ -138,10 +188,10 @@ export function Listing({
           </dl>
         </div>
         {feature && (
-          <Link href={`/p/${feature.lead.slug}`} className="group hidden md:block relative text-cream hover:text-cream">
-            <ProductImage product={feature.lead} tone="clear" cutout className="aspect-square" />
+          <Link href={`/p/${feature.slug}`} className="group hidden md:block relative text-cream hover:text-cream">
+            <ProductImage product={feature} tone="clear" cutout className="aspect-square" />
             <span className="absolute left-0 right-0 bottom-2 text-center">
-              <span className="eyebrow !text-[10px] text-gold">{feature.lead.brand} · Featured</span>
+              <span className="eyebrow !text-[10px] text-gold">{feature.brand} · Featured</span>
             </span>
           </Link>
         )}

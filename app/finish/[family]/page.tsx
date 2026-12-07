@@ -43,6 +43,7 @@ export default async function FinishPage({ params, searchParams }: Props) {
         sp={sp}
         scope={{}}
         pool={pool}
+        featureFinish={name}
       />
     </>
   );
