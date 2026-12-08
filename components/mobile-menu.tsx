@@ -4,6 +4,7 @@ import { Logo } from "./logo";
 
 import Link from "next/link";
 import { SearchBox } from "./search-box";
+import { signOut } from "@/app/login/actions";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -82,6 +83,7 @@ export function MobileMenu({ menus, signedIn, storeName, whatsapp }: Props) {
 
             <div className="px-5 pt-7 pb-8 space-y-4 eyebrow !text-[11px]">
               <Link href={signedIn ? "/account" : "/login"} onClick={close} tabIndex={open ? 0 : -1} className="block">{signedIn ? "Your account" : "Sign in / Create account"}</Link>
+              {signedIn && <form action={signOut}><button tabIndex={open ? 0 : -1} className="eyebrow !text-[11px]">Log out</button></form>}
               <Link href="/contact" onClick={close} tabIndex={open ? 0 : -1} className="block">Contact us: can&apos;t find a product?</Link>
               {whatsapp && (
                 <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer" tabIndex={open ? 0 : -1} className="block text-bronze">Chat on WhatsApp</a>

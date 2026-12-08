@@ -17,6 +17,7 @@ import { MobileMenu } from "@/components/mobile-menu";
 import { Logo } from "@/components/logo";
 import { loadShop } from "@/lib/shop";
 import { getUser } from "@/lib/auth";
+import { signOut } from "./login/actions";
 import { isLive } from "@/lib/data";
 import { BUY_NOTE, isPlaceholder, QUOTE_MODE, STORE, whatsappDisplay } from "@/lib/store-config";
 import { SITE_URL } from "@/lib/seo";
@@ -68,6 +69,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <nav aria-label="Account" className="flex justify-end items-center gap-3 sm:gap-6 eyebrow !text-[10px] sm:!text-[11px] !tracking-[0.12em] sm:!tracking-[0.2em] whitespace-nowrap">
                 <Link href="/contact" className="link-line hidden lg:inline">Contact us</Link>
                 <Link href={user ? "/account" : "/login"} className="link-line hidden md:inline">{user ? "Account" : "Sign in"}</Link>
+                {user && <form action={signOut} className="hidden md:inline"><button className="link-line uppercase">Log out</button></form>}
                 <CartLink />
               </nav>
             </header>

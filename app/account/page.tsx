@@ -4,7 +4,6 @@ import { getUser, isAdmin } from "@/lib/auth";
 import { isLive, repo } from "@/lib/data";
 import { formatINR } from "@/lib/services/pricing";
 import { STATUS_LABEL } from "@/lib/order-status";
-import { signOut } from "../login/actions";
 import { updateProfile } from "./actions";
 import { QUOTE_MODE } from "@/lib/store-config";
 
@@ -32,7 +31,6 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         <div className="flex flex-wrap gap-3">
           {isAdmin(user) && <Link href="/admin" className="btn btn-outline">Store admin</Link>}
           {isLive && <Link href="/reset-password" className="btn btn-outline">Change password</Link>}
-          <form action={signOut}><button className="btn btn-outline">Sign out</button></form>
         </div>
       </div>
       {QUOTE_MODE ? (
