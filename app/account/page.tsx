@@ -17,7 +17,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
   const user = await getUser();
   if (!user) redirect("/login?next=/account");
   const [orders, requests] = QUOTE_MODE
-    ? [[], (await repo.listEnquiries()).filter((e) => (e.account ?? e.email).toLowerCase() === user.email && e.kind !== "notify")]
+    ? [[], (await repo.listEnquiries()).filter((e) => e.account === user.email && e.kind !== "notify")]
     : [await repo.listOrders({ email: user.email }), []];
   return (
     <div className="mx-auto max-w-[900px] px-4 sm:px-8 pt-12">

@@ -30,7 +30,7 @@ export function buildQuoteRequest(
   if (!items.length) errors.push("Your bag is empty. Add the products you'd like a price for.");
   const pin = String(input.pin ?? "").trim();
   if (pin && !isValidPin(pin)) errors.push("Enter a valid 6-digit PIN code, or leave it empty.");
-  const contactBy = (["call", "whatsapp", "email"] as const).find((c) => c === input.contactBy) ?? "call";
+  const contactBy = (["call", "whatsapp", "email"] as const).find((c) => c === input.contactBy);
   const total = items.reduce((t, i) => t + i.price * i.qty, 0);
   const pieces = items.reduce((t, i) => t + i.qty, 0);
   const v = validateEnquiry({
@@ -43,5 +43,5 @@ export function buildQuoteRequest(
   if (!v.ok) errors.unshift(...v.errors);
   if (contactBy === "email" && v.ok && !v.value.email) errors.push("Enter your email, or choose call or WhatsApp.");
   if (errors.length || !v.ok) return { ok: false, errors };
-  return { ok: true, value: { ...v.value, kind: "quote", items, pin: pin || undefined, estimate: total, contactBy } };
+  return { ok: true, value: { ...v.value, kind: "quote", items, pin: pin || undefined, estimate: total, ...(contactBy ? { contactBy } : {}) } };
 }

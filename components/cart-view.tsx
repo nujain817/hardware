@@ -17,7 +17,7 @@ export function CartView({ user = null }: { user?: Customer }) {
   const [sent, setSent] = useState<{ reference: string; whatsapp: string } | null>(null);
   // The thank-you is short: bring it into view (on phones the form sits far down the page).
   useEffect(() => { if (sent) window.scrollTo({ top: 0 }); }, [sent]);
-  if (sent) return <QuoteThanks {...sent} />;
+  if (sent) return <QuoteThanks {...sent} signedIn={Boolean(user)} />;
   if (!ready || (lines.length && !quote)) return <p className="text-muted">Loading your {QUOTE_MODE ? "list" : "bag"}…</p>;
   if (!lines.length)
     return (

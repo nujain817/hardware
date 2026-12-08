@@ -31,7 +31,7 @@ const INFO: Record<string, string> = {
   reset: "If there's an account with this email, we've sent a link to set a new password. Check spam if it isn't there in a minute.",
 };
 const TITLES: Record<Mode, [string, string]> = {
-  signin: ["Sign in", QUOTE_MODE ? "Sign in to send your quote list. Your list is kept." : "Sign in to place your order and track it later. Your bag is kept."],
+  signin: ["Sign in", QUOTE_MODE ? "Sign in to have your details filled in and see your past requests. Your quote list is kept." : "Sign in to place your order and track it later. Your bag is kept."],
   signup: ["Create account", QUOTE_MODE ? "One account for all your quote requests. It takes a minute, and your list is kept." : "One account for your orders and enquiries. Your bag is kept."],
   forgot: ["Reset password", "Enter your email and we'll send you a link to set a new password."],
 };

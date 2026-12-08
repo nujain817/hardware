@@ -101,7 +101,7 @@ test("quote request: server prices, any quantity, needs name and mobile", async 
   assert.equal(ok.value.kind, "quote");
   assert.deepEqual(ok.value.items!.map((i) => [i.code, i.qty, i.price, i.inStock]), [["A1", 6, 9000, false], ["B1", 1, 4500, false]]);
   assert.equal(ok.value.estimate, 6 * 9000 + 4500);
-  assert.equal(ok.value.contactBy, "call");
+  assert.equal(ok.value.contactBy, undefined);
   const bad = buildQuoteRequest({ name: "", phone: "123", lines: [] }, ctx);
   assert.ok(!bad.ok && bad.errors.length >= 3);
   const noEmail = buildQuoteRequest({ name: "Asha", phone: "9800000000", contactBy: "email", lines: [{ code: "A1", qty: 1 }] }, ctx);

@@ -35,7 +35,7 @@ Online store for premium bath and kitchen fittings.
 
 ## Quote requests instead of online orders
 
-- The store runs in quote mode by default (`lib/store-config.ts`, `ORDERING`): no payment, no checkout. Anyone can browse; customers sign in (email and password, with their mobile saved on the account) to send their quote list. Name and mobile fill in from the account. Customers see their requests under Your account.
+- The store runs in quote mode by default (`lib/store-config.ts`, `ORDERING`): no payment, no checkout. Anyone can browse and send their quote list without signing in: name, mobile and city (email and notes optional). Bot trap field plus at most 5 requests per visitor in 10 minutes. Signing in is optional: details fill in from the account, and signed-in customers see their requests under Your account.
 - After sending, the customer gets a "Send on WhatsApp" button with the whole request written out for the store's number (free click-to-chat, works without any API).
 - Contact us (`/contact`, old `/enquiry` and `/info/contact` redirect there): for products not on the site. Name, mobile, email, what they need, details, a link and an optional photo. No sign-in needed. Photos go to a private Supabase Storage bucket `lead-photos`, created automatically on first use; the admin sees them on the lead.
 - Each request is saved as a lead (Admin → Leads, "Quote requests") with the products, quantities and the total at website prices. `OWNER_EMAIL` gets the list by email (reply goes to the customer), and the customer gets a copy when they gave an email.
