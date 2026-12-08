@@ -117,3 +117,13 @@ test("WhatsApp message for a quote lists every piece and the customer", async ()
   assert.match(text, /₹1,800/);
   assert.match(text, /Mobile: 9818352027/);
 });
+
+test("passwords need 8+ characters, a letter and a number, and can't be common", async () => {
+  const { passwordProblem } = await import("../lib/passwords.ts");
+  assert.equal(passwordProblem("abc12"), "short");
+  assert.equal(passwordProblem("abcdefgh"), "weak");
+  assert.equal(passwordProblem("12345678"), "weak");
+  assert.equal(passwordProblem("Password123"), "common");
+  assert.equal(passwordProblem("asha2026x", "asha@example.in"), "common");
+  assert.equal(passwordProblem("Teak-Basin-42"), null);
+});

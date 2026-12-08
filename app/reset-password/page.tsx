@@ -7,7 +7,8 @@ export const metadata = { title: "Set a new password", robots: { index: false } 
 
 const ERRORS: Record<string, string> = {
   short: "Choose a password of at least 8 characters.",
-  weak: "Please choose a stronger password (at least 8 characters).",
+  weak: "Use at least 8 characters with at least one letter and one number.",
+  common: "That password is too easy to guess. Please choose another one.",
   mismatch: "The two passwords don't match.",
   expired: "Your reset link has expired. Please ask for a new one.",
   failed: "Something went wrong. Please try again.",

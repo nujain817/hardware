@@ -2,7 +2,7 @@ import "server-only";
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
 import { isLive } from "./data/index.ts";
-import { SUPABASE_PUBLIC_KEY, SUPABASE_URL } from "./supabase-env.ts";
+import { hardenCookie, SUPABASE_PUBLIC_KEY, SUPABASE_URL } from "./supabase-env.ts";
 
 /** A signed-in customer (or the owner). Phone is the mobile saved on their account, if any. */
 export type User = { email: string; name: string; phone?: string };
@@ -17,7 +17,7 @@ export async function supabaseAuth() {
       getAll: () => jar.getAll(),
       setAll: (list) => {
         try {
-          for (const c of list) jar.set(c.name, c.value, c.options);
+          for (const c of list) jar.set(c.name, c.value, hardenCookie(c.options));
         } catch {
           // Called from a server component: cookies are refreshed by the next action instead.
         }
@@ -66,5 +66,5 @@ export async function saveProfile(user: User, patch: { name?: string; phone?: st
     if (error) console.error("Save profile:", error.message);
     return;
   }
-  (await cookies()).set(PREVIEW_COOKIE, JSON.stringify(next), { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 30 });
+  (await cookies()).set(PREVIEW_COOKIE, JSON.stringify(next), { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 30 });
 }

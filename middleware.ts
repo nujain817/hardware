@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
-import { SUPABASE_PUBLIC_KEY, SUPABASE_SECRET_KEY, SUPABASE_URL } from "./lib/supabase-env";
+import { hardenCookie, SUPABASE_PUBLIC_KEY, SUPABASE_SECRET_KEY, SUPABASE_URL } from "./lib/supabase-env";
 
 /** Keeps the sign-in session fresh on every page view (live mode only). */
 export async function middleware(req: NextRequest) {
@@ -19,7 +19,7 @@ export async function middleware(req: NextRequest) {
       setAll: (list) => {
         for (const c of list) req.cookies.set(c.name, c.value);
         res = NextResponse.next({ request: req });
-        for (const c of list) res.cookies.set(c.name, c.value, c.options);
+        for (const c of list) res.cookies.set(c.name, c.value, hardenCookie(c.options));
       },
     },
   });

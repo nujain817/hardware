@@ -6,7 +6,8 @@ import { createClient } from "@supabase/supabase-js";
 import { isLive } from "@/lib/data";
 import { PREVIEW_COOKIE, supabaseAuth } from "@/lib/auth";
 import { SUPABASE_PUBLIC_KEY, SUPABASE_URL } from "@/lib/supabase-env";
-import { tooMany } from "@/lib/rate-limit";
+import { clearFailedSignIns, isLockedOut, recordFailedSignIn, tooMany } from "@/lib/rate-limit";
+import { passwordProblem } from "@/lib/passwords";
 
 /** Only same-site paths, so the login page can't be used to send people elsewhere. */
 function safeNext(v: FormDataEntryValue | null): string {
@@ -15,7 +16,6 @@ function safeNext(v: FormDataEntryValue | null): string {
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const MIN_PASSWORD = 8;
 
 /** Indian mobile, kept as 10 digits. Empty when it isn't one. */
 function normalPhone(v: string): string {
@@ -65,7 +65,7 @@ export async function signInPreview(form: FormData) {
   const { next, email, name, phone } = fields(form);
   if (isLive) redirect(`/login?next=${encodeURIComponent(next)}`);
   if (!EMAIL.test(email)) back("signin", next, { error: "email" });
-  (await cookies()).set(PREVIEW_COOKIE, JSON.stringify({ email, name: name || email, phone }), { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 30 });
+  (await cookies()).set(PREVIEW_COOKIE, JSON.stringify({ email, name: name || email, phone }), { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 30 });
   redirect(next);
 }
 
@@ -73,11 +73,17 @@ export async function signIn(form: FormData) {
   const { next, email, password } = fields(form);
   if (!EMAIL.test(email)) back("signin", next, { error: "email", email });
   if (!password) back("signin", next, { error: "wrong", email });
+  // Slow down password guessing: per visitor, and per account after 5 wrong passwords.
+  if (await tooMany("signin", 20, 15 * 60 * 1000)) back("signin", next, { error: "rate", email });
+  if (isLockedOut(email)) back("signin", next, { error: "locked", email });
   const { error } = await (await supabaseAuth()).auth.signInWithPassword({ email, password });
   if (error) {
     console.error("Sign in:", error.message);
-    back("signin", next, { error: friendly(error.message), email });
+    const code = friendly(error.message);
+    if (code === "wrong") recordFailedSignIn(email);
+    back("signin", next, { error: isLockedOut(email) ? "locked" : code, email });
   }
+  clearFailedSignIns(email);
   redirect(next);
 }
 
@@ -89,7 +95,8 @@ export async function signUp(form: FormData) {
   if (!name) back("signup", next, { error: "name", email, phone });
   if (!phone) back("signup", next, { error: "phone", email, name });
   if (!EMAIL.test(email)) back("signup", next, { error: "email", email, name, phone });
-  if (password.length < MIN_PASSWORD) back("signup", next, { error: "short", email, name, phone });
+  const weak = passwordProblem(password, email);
+  if (weak) back("signup", next, { error: weak, email, name, phone });
   if (password !== String(form.get("confirm") ?? "")) back("signup", next, { error: "mismatch", email, name, phone });
   const { data, error } = await mailer().auth.signUp({
     email,
@@ -123,7 +130,9 @@ export async function forgotPassword(form: FormData) {
 
 export async function setNewPassword(form: FormData) {
   const password = String(form.get("password") ?? "");
-  if (password.length < MIN_PASSWORD) redirect("/reset-password?error=short");
+  const user = await (await supabaseAuth()).auth.getUser();
+  const weak = passwordProblem(password, user.data.user?.email ?? "");
+  if (weak) redirect(`/reset-password?error=${weak}`);
   if (password !== String(form.get("confirm") ?? "")) redirect("/reset-password?error=mismatch");
   const { error } = await (await supabaseAuth()).auth.updateUser({ password });
   if (error) {

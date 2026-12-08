@@ -46,3 +46,11 @@ Online store for premium bath and kitchen fittings.
 
 - **Email:** each quote request, enquiry and Notify me request is emailed to `OWNER_EMAIL` through Resend (`RESEND_API_KEY`, `ORDER_EMAIL_FROM`). Before a domain is verified in Resend, `ORDER_EMAIL_FROM="Finish & Flow <onboarding@resend.dev>"` can send only to the Resend account's own email, which is enough for owner alerts; customer copies need the verified domain.
 - **WhatsApp:** `lib/adapters/whatsapp.ts` sends an approved Utility template through Meta's WhatsApp Cloud API to `WHATSAPP_ALERT_TO` (defaults to the store's WhatsApp number). Needs `WHATSAPP_TOKEN` and `WHATSAPP_PHONE_NUMBER_ID`; template name `new_website_lead` (or `WHATSAPP_TEMPLATE`) with five body variables: kind of lead, name, mobile, what they asked for, admin link. Nothing is sent until these are set. The sending number must be a number registered to the Cloud API (Meta's test number works for up to 5 recipients), not the owner's own WhatsApp number.
+
+## Sign-in security
+
+- Accounts live in Supabase Auth (the `auth.users` table in the project's database). Passwords are never stored: Supabase keeps only a bcrypt hash, which can't be turned back into the password. Name and mobile are saved on the account.
+- New and changed passwords: at least 8 characters with a letter and a number, not a common password and not the email name (`lib/passwords.ts`).
+- Guessing is slowed down: 5 wrong passwords lock that account for 15 minutes, and one visitor can try at most 20 sign-ins in 15 minutes (`lib/rate-limit.ts`, kept per server). Supabase adds its own limits.
+- Sign-in cookies are httpOnly, secure on the live site and sameSite=lax. Pages send X-Frame-Options, HSTS and nosniff headers; login, account and admin pages are never cached.
+- Database tables have row security on with no public access; only the server (secret key) reads them.

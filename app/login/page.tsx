@@ -18,7 +18,9 @@ const ERRORS: Record<string, string> = {
   unconfirmed: "Please confirm your email first. Open the link we sent you when you signed up.",
   exists: "There's already an account with this email. Sign in instead.",
   short: "Choose a password of at least 8 characters.",
-  weak: "Please choose a stronger password (at least 8 characters).",
+  weak: "Use at least 8 characters with at least one letter and one number.",
+  common: "That password is too easy to guess. Please choose another one.",
+  locked: "Too many wrong passwords for this account. Please wait 15 minutes, or reset your password.",
   mismatch: "The two passwords don't match.",
   rate: "Too many tries just now. Please wait a few minutes and try again.",
   link: "That link didn't work. It may have expired or already been used. Please try again.",
@@ -81,7 +83,7 @@ export default async function LoginPage({ searchParams }: Props) {
             {email}
             <label className="text-sm">Password<input name="password" type="password" required minLength={8} className="field mt-1" autoComplete="new-password" /></label>
             <label className="text-sm">Confirm password<input name="confirm" type="password" required minLength={8} className="field mt-1" autoComplete="new-password" /></label>
-            <p className="text-xs text-muted">At least 8 characters.</p>
+            <p className="text-xs text-muted">At least 8 characters, with a letter and a number.</p>
             <button className="btn mt-2">Create account</button>
           </form>
           <p className="text-sm text-muted mt-8">Already have an account? <Link href={href("signin")} className="link-line text-ink">Sign in</Link></p>
