@@ -11,7 +11,7 @@ const LABEL = { new: "New", contacted: "Contacted", closed: "Closed" } as const;
 
 type Props = { searchParams: Promise<{ status?: string; type?: string }> };
 
-const TYPES = [["all", "All types"], ["quote", "Quote requests"], ["enquiry", "Contact us"], ["notify", "Notify me"]] as const;
+const TYPES = [["all", "All types"], ["quote", "Quote requests"], ["enquiry", "Contact us"], ["trade", "Trade applications"], ["notify", "Notify me"]] as const;
 const kindOf = (e: { kind?: string }) => e.kind ?? "enquiry";
 
 export default async function AdminEnquiries({ searchParams }: Props) {
@@ -49,11 +49,13 @@ export default async function AdminEnquiries({ searchParams }: Props) {
               <li key={e.id} className="border border-line bg-white p-6 grid gap-6 md:grid-cols-[1fr_300px]">
                 <div>
                   <p className="text-xs text-muted mb-2">
-                    <b className="text-ink font-medium">{e.kind === "quote" ? "Quote request" : e.kind === "notify" ? "Notify me" : "Contact us"}</b> · {e.number} · {new Date(e.createdAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}
+                    <b className="text-ink font-medium">{e.kind === "quote" ? "Quote request" : e.kind === "notify" ? "Notify me" : e.kind === "trade" ? "Trade application" : "Contact us"}</b> · {e.number} · {new Date(e.createdAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}
                     {e.source && <> · from {e.source}</>}
                     {e.kind === "notify" && <> · <span className="text-bronze">Notify me request{e.notifiedAt ? ", emailed when back" : ", waiting for stock"}</span></>}
                   </p>
                   <p className="font-display text-2xl leading-snug">{e.lookingFor}</p>
+                  {e.trade && <p className="text-sm text-bronze mt-1">Trade account: {e.trade.company}, {e.trade.discount}% off MRP (prices below already include it)</p>}
+                  {e.kind === "trade" && <p className="text-sm mt-1"><Link href="/admin/trade" className="underline">Approve or turn down in Trade accounts</Link></p>}
                   <dl className="grid grid-cols-[110px_1fr] gap-y-1.5 text-sm mt-4">
                     {e.brand && (<><dt className="text-muted">Brand</dt><dd>{e.brand}</dd></>)}
                     {e.quantity && !e.items && (<><dt className="text-muted">Quantity</dt><dd>{e.quantity}</dd></>)}

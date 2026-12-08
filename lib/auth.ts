@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
 import { isLive } from "./data/index.ts";
@@ -26,7 +27,8 @@ export async function supabaseAuth() {
   });
 }
 
-export async function getUser(): Promise<User | null> {
+/** The signed-in person, looked up once per request. */
+export const getUser = cache(async (): Promise<User | null> => {
   if (isLive) {
     const { data } = await (await supabaseAuth()).auth.getUser();
     const u = data.user;
@@ -41,7 +43,7 @@ export async function getUser(): Promise<User | null> {
   } catch {
     return null;
   }
-}
+});
 
 /**
  * Admins are the email addresses listed in ADMIN_EMAILS (comma-separated; falls back to OWNER_EMAIL).

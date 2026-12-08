@@ -9,6 +9,7 @@ export const metadata = { title: "Admin", robots: { index: false } };
 const NAV = [
   ...(QUOTE_MODE ? [] : [["/admin", "Orders"]]),
   ["/admin/enquiries", QUOTE_MODE ? "Leads" : "Enquiries"],
+  ["/admin/trade", "Trade accounts"],
   ["/admin/import", "Daily Excel upload"],
   ["/admin/discounts", "Discounts"],
   // Quote mode: delivery is priced in each quote, so the delivery-fee rules aren't used.

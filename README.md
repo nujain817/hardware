@@ -54,3 +54,9 @@ Online store for premium bath and kitchen fittings.
 - Guessing is slowed down: 5 wrong passwords lock that account for 15 minutes, and one visitor can try at most 20 sign-ins in 15 minutes (`lib/rate-limit.ts`, kept per server). Supabase adds its own limits.
 - Sign-in cookies are httpOnly, secure on the live site and sameSite=lax. Pages send X-Frame-Options, HSTS and nosniff headers; login, account and admin pages are never cached.
 - Database tables have row security on with no public access; only the server (secret key) reads them.
+
+## Project lists and trade accounts
+
+- One-time setup: run `supabase/accounts.sql` in Supabase → SQL Editor (adds the `accounts` table). Until then, saving lists and trade applications show a friendly "not switched on yet" message and Admin → Trade accounts shows the same instruction.
+- Project lists (signed-in customers): "Save to a project list" on product pages, "Save list" on the quote list page. Your account lists them with "Send for a quote", which loads the list into the quote list.
+- Trade accounts: `/trade` application (firm, profession, city, mobile, optional GSTIN and website). It arrives as a lead (TR number, WhatsApp/email alert) and in Admin → Trade accounts, where the owner approves with a % off MRP. Signed-in approved accounts see that price everywhere (the shop's own offer wins if lower); their quote requests are marked "Trade account" in Leads.

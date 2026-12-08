@@ -29,6 +29,8 @@ export function priceFor(product: Product, rules: DiscountRule[]): Price {
       );
   let price = mrp;
   for (const r of pool) price = Math.min(price, apply(r, mrp));
+  // A trade account's discount on everything: used when it beats the shop's own offer.
+  for (const r of active) if (r.scope === "all") price = Math.min(price, apply(r, mrp));
   const percentOff = price < mrp ? Math.round(((mrp - price) / mrp) * 100) : 0;
   return { mrp, price, percentOff };
 }

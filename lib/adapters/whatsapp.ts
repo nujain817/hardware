@@ -24,7 +24,7 @@ const clean = (s: string, max: number) => s.replace(/[\n\t]+/g, " ").replace(/ {
 
 /** The five values filled into the template. */
 export function leadAlertParams(e: Enquiry): string[] {
-  const kind = e.kind === "quote" ? "quote request" : e.kind === "notify" ? "back-in-stock request" : "Contact us request";
+  const kind = e.kind === "quote" ? "quote request" : e.kind === "notify" ? "back-in-stock request" : e.kind === "trade" ? "trade account application" : "Contact us request";
   const what =
     e.kind === "quote" && e.items?.length
       ? `${e.items.reduce((t, i) => t + i.qty, 0)} pieces, ${formatINR(e.estimate ?? 0)} at website prices${e.pin ? `, PIN ${e.pin}` : ""}`

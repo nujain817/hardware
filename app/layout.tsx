@@ -37,7 +37,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#20211f" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [{ menus }, user] = await Promise.all([loadShop(), getUser()]);
+  const [{ menus, trade }, user] = await Promise.all([loadShop(), getUser()]);
   return (
     <html lang="en-IN">
       <body className="min-h-screen flex flex-col">
@@ -50,7 +50,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </div>
           )}
           <div className="bg-ink text-[#d9d3c9] text-center text-[10px] sm:text-[11px] tracking-[0.22em] uppercase py-2.5 px-4">
-            {QUOTE_MODE ? <>Free quotes <span className="text-gold mx-2">·</span> Genuine brands <span className="text-gold mx-2">·</span> GST invoice</> : <>Store pickup <span className="text-gold mx-2">·</span> Cash on delivery <span className="text-gold mx-2">·</span> GST invoice on every order</>}
+            {trade > 0 ? <>Trade prices <span className="text-gold mx-2">·</span> {trade}% off MRP on every piece</> : QUOTE_MODE ? <>Free quotes <span className="text-gold mx-2">·</span> Genuine brands <span className="text-gold mx-2">·</span> GST invoice</> : <>Store pickup <span className="text-gold mx-2">·</span> Cash on delivery <span className="text-gold mx-2">·</span> GST invoice on every order</>}
           </div>
           <div className="sticky top-0 z-40 bg-cream/90 backdrop-blur-md border-b border-line">
             <header className="mx-auto w-full max-w-[1360px] px-4 sm:px-8 py-4 sm:py-6 grid grid-cols-[1fr_auto_1fr] items-center gap-3 md:gap-4">
@@ -111,6 +111,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <Link href="/info/returns" className="block hover:text-gold">Returns &amp; cancellation</Link>
                 {QUOTE_MODE ? <Link href="/cart" className="block hover:text-gold">Your quote list</Link> : <Link href="/account" className="block hover:text-gold">Track your order</Link>}
                 <Link href="/contact" className="block hover:text-gold">Contact us</Link>
+                <Link href="/trade" className="block hover:text-gold">Trade accounts</Link>
                 <Link href={user ? "/account" : "/login"} className="block hover:text-gold">{user ? "Your account" : "Sign in"}</Link>
               </div>
               <div>

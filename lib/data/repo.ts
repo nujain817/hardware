@@ -1,4 +1,4 @@
-import type { Enquiry, Order, OrderStatus, Product, Settings, StockMap } from "../types.ts";
+import type { Account, Enquiry, Order, OrderStatus, Product, Settings, StockMap } from "../types.ts";
 
 export type OrderPatch = Partial<Pick<Order, "status" | "paid" | "razorpayOrderId" | "tracking" | "history" | "cancellation" | "refund">>;
 
@@ -18,6 +18,14 @@ export interface Repo {
   listEnquiries(): Promise<Enquiry[]>;
   createEnquiry(enquiry: Enquiry): Promise<void>;
   updateEnquiry(id: string, patch: Partial<Pick<Enquiry, "status" | "note" | "notifiedAt">>): Promise<Enquiry | null>;
+  /** Saved lists and trade details of a signed-in customer (null if none yet). */
+  getAccount(email: string): Promise<Account | null>;
+  saveAccount(account: Account): Promise<void>;
+  /** Accounts that applied for trade prices, newest first. */
+  listTradeAccounts(): Promise<Account[]>;
 }
 
 export const ORDER_STATUSES: OrderStatus[] = ["pending_payment", "placed", "packed", "dispatched", "delivered", "cancelled"];
+
+/** Error message when supabase/schema.sql hasn't been run since saved lists and trade accounts were added. */
+export const ACCOUNTS_MISSING = "ACCOUNTS_TABLE_MISSING";

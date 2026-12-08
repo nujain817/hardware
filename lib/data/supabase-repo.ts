@@ -3,8 +3,8 @@
  * service-role key, so every access rule is enforced in the API layer before calling it.
  */
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import type { Enquiry, Order, Product, Settings, StockMap } from "../types.ts";
-import type { Repo } from "./repo.ts";
+import type { Account, Enquiry, Order, Product, Settings, StockMap } from "../types.ts";
+import { ACCOUNTS_MISSING, type Repo } from "./repo.ts";
 import { SUPABASE_SECRET_KEY, SUPABASE_URL } from "../supabase-env.ts";
 import { promises as fs } from "node:fs";
 import path from "node:path";
@@ -157,5 +157,23 @@ export const supabaseRepo: Repo = {
     const next = { ...rows[0].data, ...patch };
     check(await db().from("enquiries").update({ status: next.status, data: next }).eq("id", id));
     return next;
+  },
+  async getAccount(email) {
+    // Before the accounts table exists (supabase/schema.sql), behave as if nothing is saved yet.
+    const res = await db().from("accounts").select("data").eq("email", email).limit(1);
+    if (res.error) {
+      console.error("Accounts table:", res.error.message);
+      return null;
+    }
+    return (res.data as { data: Account }[])[0]?.data ?? null;
+  },
+  async saveAccount(a) {
+    const res = await db().from("accounts").upsert({ email: a.email, trade_status: a.trade?.status ?? null, updated_at: a.updatedAt, data: a });
+    if (res.error) throw new Error(/does not exist|schema cache/i.test(res.error.message) ? ACCOUNTS_MISSING : `Database error: ${res.error.message}`);
+  },
+  async listTradeAccounts() {
+    const res = await db().from("accounts").select("data").not("trade_status", "is", null).limit(2000);
+    if (res.error) throw new Error(/does not exist|schema cache/i.test(res.error.message) ? ACCOUNTS_MISSING : `Database error: ${res.error.message}`);
+    return (res.data as { data: Account }[]).map((r) => r.data).sort((a, b) => b.trade!.appliedAt.localeCompare(a.trade!.appliedAt));
   },
 };

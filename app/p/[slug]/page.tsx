@@ -13,6 +13,8 @@ import { ProductImage } from "@/components/product-image";
 import { hasPhoto } from "@/lib/photos";
 import { ProductCard } from "@/components/product-card";
 import { BuyBox } from "@/components/buy-box";
+import { SaveToList } from "@/components/saved-lists";
+import { currentAccount } from "@/lib/accounts";
 import { PinCheck } from "@/components/pin-check";
 import { Stone } from "@/components/stone";
 
@@ -92,6 +94,7 @@ export default async function ProductPage({ params }: Props) {
   if (!p) notFound();
   const group = shop.groupById.get(p.group)!;
   const price = priceFor(p, shop.settings.discounts);
+  const { user, account } = await currentAccount();
   const left = shop.stock[p.code] ?? 0;
   const s = stockLabel(left, QUOTE_MODE);
   const needs = p.alsoNeeds.map((c) => shop.byCode.get(c)).filter((x) => x && shop.products.includes(x));
@@ -156,7 +159,7 @@ export default async function ProductPage({ params }: Props) {
               </>
             )}
           </div>
-          <p className="text-xs text-muted -mt-3">{price.percentOff > 0 ? `MRP ${formatINR(price.mrp)}. ` : "MRP. "}Inclusive of {p.gstPercent}% GST.</p>
+          <p className="text-xs text-muted -mt-3">{shop.trade > 0 ? "Your trade price. " : ""}{price.percentOff > 0 ? `MRP ${formatINR(price.mrp)}. ` : "MRP. "}Inclusive of {p.gstPercent}% GST.</p>
 
           {group.variants.length > 1 && (
             <div>
@@ -177,6 +180,7 @@ export default async function ProductPage({ params }: Props) {
 
           <p className={`text-sm ${TONE[s.tone]}`}>{s.text}</p>
           <BuyBox code={p.code} max={left} name={`${p.brand} ${displayName(p.name)} (${p.finish})`} />
+          <SaveToList code={p.code} signedIn={Boolean(user)} lists={(account?.lists ?? []).map((l) => ({ id: l.id, name: l.name, count: l.lines.length }))} />
           <PinCheck code={p.code} />
           <ul className="grid grid-cols-3 gap-3 border-y border-line py-5 text-[12px] text-muted text-center">
             {[

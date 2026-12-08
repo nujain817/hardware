@@ -127,3 +127,11 @@ test("passwords need 8+ characters, a letter and a number, and can't be common",
   assert.equal(passwordProblem("asha2026x", "asha@example.in"), "common");
   assert.equal(passwordProblem("Teak-Basin-42"), null);
 });
+
+test("a trade discount covers every product, unless the shop's own offer is better", () => {
+  const trade = { id: "trade", scope: "all" as const, target: "", kind: "percent" as const, value: 15, active: true };
+  assert.equal(priceFor(P({ mrp: 10000 }), [trade]).price, 8500);
+  const sale = { id: "s", scope: "product" as const, target: "A1", kind: "percent" as const, value: 20, active: true };
+  assert.equal(priceFor(P({ mrp: 10000 }), [sale, trade]).price, 8000);
+  assert.equal(priceFor(P({ mrp: 10000 }), []).price, 10000);
+});

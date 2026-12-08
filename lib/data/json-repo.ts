@@ -5,10 +5,10 @@
  */
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import type { Enquiry, Order, Product, Settings, StockMap } from "../types.ts";
+import type { Account, Enquiry, Order, Product, Settings, StockMap } from "../types.ts";
 import type { Repo } from "./repo.ts";
 
-type State = { products: Product[]; stock: StockMap; settings: Settings; orders: Order[]; enquiries?: Enquiry[] };
+type State = { products: Product[]; stock: StockMap; settings: Settings; orders: Order[]; enquiries?: Enquiry[]; accounts?: Record<string, Account> };
 
 const DATA = path.join(process.cwd(), "data");
 const SAVE = path.join(process.cwd(), ".data", "store.json");
@@ -107,5 +107,18 @@ export const jsonRepo: Repo = {
     Object.assign(e, patch);
     await persist(s);
     return clone(e);
+  },
+  async getAccount(email) {
+    const a = (await get()).accounts?.[email];
+    return a ? clone(a) : null;
+  },
+  async saveAccount(account) {
+    const s = await get();
+    (s.accounts ??= {})[account.email] = clone(account);
+    await persist(s);
+  },
+  async listTradeAccounts() {
+    const s = await get();
+    return clone(Object.values(s.accounts ?? {}).filter((a) => a.trade)).sort((a, b) => b.trade!.appliedAt.localeCompare(a.trade!.appliedAt));
   },
 };

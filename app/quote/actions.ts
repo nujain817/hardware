@@ -9,7 +9,8 @@ import { loadShop } from "@/lib/shop";
 import { tooMany } from "@/lib/rate-limit";
 import { sendQuoteEmails } from "@/lib/adapters/email";
 import { sendLeadWhatsApp } from "@/lib/adapters/whatsapp";
-import { getUser, saveProfile } from "@/lib/auth";
+import { saveProfile } from "@/lib/auth";
+import { currentAccount } from "@/lib/accounts";
 import { leadWhatsAppText } from "@/lib/services/lead-message";
 import type { CartLine } from "@/lib/types";
 
@@ -24,7 +25,7 @@ const FIELDS = ["name", "phone", "email", "city", "details"] as const;
 export async function requestQuote(prev: QuoteState, form: FormData): Promise<QuoteState> {
   const values = Object.fromEntries(FIELDS.map((k) => [k, String(form.get(k) ?? "")]));
   // Sign-in is optional: a signed-in customer's request is linked to their account.
-  const user = await getUser();
+  const { user, account } = await currentAccount();
   if (user && !values.email) values.email = user.email;
   // Hidden field real people never fill in: quietly drop bot submissions.
   if (String(form.get("website") ?? "")) return { ok: "received" };
@@ -47,7 +48,7 @@ export async function requestQuote(prev: QuoteState, form: FormData): Promise<Qu
   if (r.value.city.length < 2) return { errors: ["Please enter your city."], values };
   const id = randomUUID();
   const now = new Date();
-  const lead = { id, number: enquiryNumber(now, id).replace(/^EQ/, "QT"), createdAt: now.toISOString(), status: "new" as const, note: "", ...(user ? { account: user.email } : {}), ...r.value };
+  const lead = { id, number: enquiryNumber(now, id).replace(/^EQ/, "QT"), createdAt: now.toISOString(), status: "new" as const, note: "", ...(user ? { account: user.email } : {}), ...(shop.trade && account?.trade ? { trade: { company: account.trade.company, discount: shop.trade } } : {}), ...r.value };
   try {
     await repo.createEnquiry(lead);
   } catch {

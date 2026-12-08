@@ -85,6 +85,7 @@ export function MobileMenu({ menus, signedIn, storeName, whatsapp }: Props) {
               <Link href={signedIn ? "/account" : "/login"} onClick={close} tabIndex={open ? 0 : -1} className="block">{signedIn ? "Your account" : "Sign in / Create account"}</Link>
               {signedIn && <form action={signOut}><button tabIndex={open ? 0 : -1} className="eyebrow !text-[11px]">Log out</button></form>}
               <Link href="/contact" onClick={close} tabIndex={open ? 0 : -1} className="block">Contact us: can&apos;t find a product?</Link>
+              <Link href="/trade" onClick={close} tabIndex={open ? 0 : -1} className="block">Trade accounts</Link>
               {whatsapp && (
                 <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer" tabIndex={open ? 0 : -1} className="block text-bronze">Chat on WhatsApp</a>
               )}

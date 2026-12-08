@@ -26,7 +26,8 @@ export type StockMap = Record<string, number>;
 
 export type DiscountRule = {
   id: string;
-  scope: "product" | "category" | "brand";
+  /** "all": every product. Used for a trade account's discount (never saved in settings). */
+  scope: "product" | "category" | "brand" | "all";
   /** Product code, category name or brand name. */
   target: string;
   kind: "percent" | "amount";
@@ -131,12 +132,14 @@ export type Enquiry = {
   /** Owner's private note. */
   note: string;
   /** "notify": asked to be told when an out-of-stock product is back. "quote": sent their bag for a price quote. */
-  kind?: "enquiry" | "notify" | "quote";
+  kind?: "enquiry" | "notify" | "quote" | "trade";
   /** For "quote": the products asked for, priced when the request was sent. */
   items?: QuoteLine[];
   /** For "quote": delivery PIN code and the total at the prices shown on the site (incl. GST, before delivery). */
   pin?: string;
   estimate?: number;
+  /** Quote from an approved trade account: company and its discount, for the owner. */
+  trade?: { company: string; discount: number };
   /** Email of the signed-in account that sent it, if any. */
   account?: string;
   /** Contact us: a photo the customer attached ("storage:<path>" in Supabase Storage, or a data: URL in preview). */
@@ -146,4 +149,33 @@ export type Enquiry = {
   /** For "notify": the product code, and when the back-in-stock email went out. */
   code?: string;
   notifiedAt?: string;
+};
+
+/** A product list a signed-in customer saved, e.g. "Master bath". */
+export type SavedList = { id: string; name: string; lines: CartLine[]; updatedAt: string };
+
+export type TradeStatus = "pending" | "approved" | "rejected";
+
+/** An architect, designer, builder or contractor asking for trade prices. */
+export type TradeApplication = {
+  status: TradeStatus;
+  company: string;
+  profession: string;
+  city: string;
+  gstin: string;
+  website: string;
+  appliedAt: string;
+  /** Percent off MRP on every product, set by the owner when approving. */
+  discount: number;
+  decidedAt?: string;
+};
+
+/** What the store keeps about a signed-in customer, besides their login. */
+export type Account = {
+  email: string;
+  name: string;
+  phone: string;
+  lists: SavedList[];
+  trade?: TradeApplication;
+  updatedAt: string;
 };

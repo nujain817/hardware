@@ -33,12 +33,22 @@ create table if not exists enquiries (
 );
 create index if not exists enquiries_status on enquiries (status);
 
+-- Signed-in customers: saved product lists and trade account details (added 2026-12-08).
+create table if not exists accounts (
+  email text primary key,
+  trade_status text,             -- null, pending, approved, rejected
+  updated_at timestamptz not null default now(),
+  data jsonb not null            -- see lib/types.ts Account
+);
+create index if not exists accounts_trade_status on accounts (trade_status);
+
 alter table products enable row level security;
 alter table settings enable row level security;
 alter table orders enable row level security;
 alter table enquiries enable row level security;
+alter table accounts enable row level security;
 
 -- Newer Supabase projects don't give the server's secret key access to new tables
 -- automatically, so grant it here. Browsers (anon, authenticated) get nothing.
 grant usage on schema public to service_role;
-grant select, insert, update, delete on products, settings, orders, enquiries to service_role;
+grant select, insert, update, delete on products, settings, orders, enquiries, accounts to service_role;

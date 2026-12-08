@@ -5,13 +5,14 @@ import { useCart } from "./cart-context";
 import { inr, useQuote } from "./use-quote";
 import { ProductArt } from "./product-art";
 import { QuoteForm, QuoteThanks, type Customer } from "./quote-form";
+import { SaveListForm } from "./saved-lists";
 import { useEffect, useState } from "react";
 import { QUOTE_MODE } from "@/lib/store-config";
 
 /** Most pieces one line of a quote can ask for. */
 const QUOTE_MAX = 999;
 
-export function CartView({ user = null }: { user?: Customer }) {
+export function CartView({ user = null, listNames = null }: { user?: Customer; listNames?: string[] | null }) {
   const { lines, ready, setQty, remove } = useCart();
   const quote = useQuote(lines, ready);
   const [sent, setSent] = useState<{ reference: string; whatsapp: string } | null>(null);
@@ -32,6 +33,7 @@ export function CartView({ user = null }: { user?: Customer }) {
   const problems = quote!.items.filter((i) => !i.available || (!QUOTE_MODE && i.qty > i.stock));
   return (
     <div className="grid gap-12 lg:grid-cols-[1fr_340px]">
+      <div>
       <ul className="divide-y divide-line border-y border-line">
         {quote!.items.map((i) => (
           <li key={i.code} className="py-6 flex flex-wrap gap-5 items-center">
@@ -68,6 +70,9 @@ export function CartView({ user = null }: { user?: Customer }) {
           </li>
         ))}
       </ul>
+      {QUOTE_MODE && listNames && <SaveListForm names={listNames} />}
+      {QUOTE_MODE && !listNames && <p className="text-sm text-muted mt-6"><Link href="/login?next=/cart" className="underline">Sign in</Link> to save this list for a project and send it later.</p>}
+      </div>
       {QUOTE_MODE ? (
         <aside className="bg-sand border border-line p-7 h-fit lg:sticky lg:top-40">
           <p className="eyebrow mb-5">Get your best price</p>

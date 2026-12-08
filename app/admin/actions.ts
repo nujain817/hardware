@@ -142,3 +142,18 @@ export async function updateEnquiry(form: FormData) {
   await repo.updateEnquiry(String(form.get("id")), { status: status as EnquiryStatus, note: String(form.get("note") ?? "").slice(0, 1000) });
   revalidatePath("/admin/enquiries");
 }
+
+/** Approves or turns down a trade account, and sets its percent off MRP. */
+export async function decideTrade(form: FormData) {
+  await requireAdmin();
+  const email = String(form.get("email") ?? "").toLowerCase();
+  const status = String(form.get("status") ?? "");
+  if (!["approved", "rejected", "pending"].includes(status)) return;
+  const account = await repo.getAccount(email);
+  if (!account?.trade) return;
+  const discount = Math.round(Math.min(90, num(form.get("discount"))) * 10) / 10;
+  account.trade = { ...account.trade, status: status as "approved" | "rejected" | "pending", discount, decidedAt: new Date().toISOString() };
+  account.updatedAt = new Date().toISOString();
+  await repo.saveAccount(account);
+  revalidatePath("/admin/trade");
+}

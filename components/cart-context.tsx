@@ -11,6 +11,8 @@ type Cart = {
   setQty: (code: string, qty: number) => void;
   remove: (code: string) => void;
   clear: () => void;
+  /** Swaps the whole list, e.g. for a saved project list. */
+  replace: (lines: CartLine[]) => void;
 };
 
 const KEY = "cart:v1";
@@ -59,6 +61,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       setQty: (code, qty) => save(read().map((l) => (l.code === code ? { ...l, qty: Math.max(1, qty) } : l))),
       remove: (code) => save(read().filter((l) => l.code !== code)),
       clear: () => save([]),
+      replace: (next) => save(next.filter((l) => l.qty > 0)),
     }),
     [lines, ready, save],
   );

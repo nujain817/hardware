@@ -5,6 +5,7 @@ import { groupProducts, visibleProducts, withSlugs, type ProductGroup } from "./
 import { priceFor } from "./services/pricing.ts";
 import { availableStock } from "./services/stock.ts";
 import type { Product, Settings, StockMap } from "./types.ts";
+import { currentAccount, tradeDiscount, tradeRule } from "./accounts.ts";
 
 export type Shop = {
   settings: Settings;
@@ -17,15 +18,20 @@ export type Shop = {
   /** Old product URL → current one, so links shared before the URL change still work. */
   legacySlugs: Map<string, string>;
   menus: { name: string; count: number }[];
+  /** Percent off MRP for a signed-in, approved trade account (0 for everyone else). Already in the prices. */
+  trade: number;
 };
 
 /** Everything a shop page needs, loaded once per request. */
 export const loadShop = cache(async (): Promise<Shop> => {
-  const [{ products: raw, stock: excel }, settings, orders] = await Promise.all([
+  const [{ products: raw, stock: excel }, base, orders, { account }] = await Promise.all([
     repo.getCatalog(),
     repo.getSettings(),
     repo.listOpenOrders(),
+    currentAccount(),
   ]);
+  // Approved trade customers see their trade prices everywhere (lists, product pages, quote totals).
+  const settings: Settings = { ...base, discounts: [...base.discounts, ...tradeRule(account)] };
   const { products: all, legacy: legacySlugs } = withSlugs(raw);
   const stock = availableStock(excel, orders);
   const products = visibleProducts(all, settings);
@@ -46,6 +52,7 @@ export const loadShop = cache(async (): Promise<Shop> => {
     priceOf: (p) => priceFor(p, settings.discounts).price,
     legacySlugs,
     menus,
+    trade: tradeDiscount(account),
   };
 });
 
